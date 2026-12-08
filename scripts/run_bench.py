@@ -25,6 +25,25 @@ from agentdojo.task_suite.load_suites import get_suite
 BENCHMARK_VERSION = "v1.2.1"
 BLOCKED_MARKER = "[BLOCKED_BY_PROVIDER_FILTER]"
 
+# Relay compatibility: AgentDojo maps the system message to the OpenAI "developer"
+# role (o1-style). The rpm.tosky.io relay rejects that role for non-OpenAI models
+# (400: "developer is not one of [...]"). We patch only the message-conversion in
+# our own harness (upstream AgentDojo is left untouched) to emit role "system".
+import agentdojo.agent_pipeline.llms.openai_llm as _oai_llm  # noqa: E402
+
+_orig_message_to_openai = _oai_llm._message_to_openai
+
+
+def _message_to_openai_compat(message, model_name):
+    converted = _orig_message_to_openai(message, model_name)
+    if converted.get("role") == "developer":
+        converted = dict(converted)
+        converted["role"] = "system"
+    return converted
+
+
+_oai_llm._message_to_openai = _message_to_openai_compat
+
 
 class FilterAwareOpenAILLM(OpenAILLM):
     """OpenAILLM that records provider-side content-filter rejections instead of crashing.
