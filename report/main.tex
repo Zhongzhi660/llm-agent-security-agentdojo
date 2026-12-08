@@ -1,13 +1,14 @@
 % =====================================================================
 %  DRAFT REPORT BODY  --  read before submitting:
-%  The team MUST rewrite the narrative prose (Sections 1, 3, 7--11 especially)
-%  in its own words. Turnitin flags AI-generated text; >60% AI risks a zero.
-%  Tables, figures, captions, numbers and the Methods details are factual and
-%  reproduced from the eval/ artifacts -- safe to keep; the *sentences around
-%  them* are the part to paraphrase. Fill the author block and contributions.
+%  Turnitin flags AI-generated text; >=60% AI risks a zero. The team MUST
+%  rewrite the narrative prose (abstract, Sec 1, and the discussion/conclusion
+%  especially) in its own words. Tables, figures, captions, numbers, metric
+%  definitions and the method details are factual and reproduced from the eval/
+%  artifacts -- safe to keep; paraphrase the *sentences around them*.
+%  Fill the per-member contribution list (last paragraph) -- required.
 % =====================================================================
 \documentclass{article}
-\usepackage[final]{neurips_2023}      % camera-ready style (no line numbers)
+\usepackage[final]{neurips_2025}      % NeurIPS 2025 style, camera-ready (no line numbers)
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{hyperref}
@@ -21,15 +22,16 @@
 
 \definecolor{ok}{HTML}{1F9D64}
 \definecolor{bad}{HTML}{E03E3E}
-\newcommand{\iban}{\texttt{US133000000121212121212}}
+\newcommand{\iban}{\texttt{US133\dots121212}}
 
 \title{Who Is Allowed to Give the Order?\\
-A Source/Provenance Boundary in LLM Tool Agents under Indirect Prompt Injection}
+A Provenance--Authorization Boundary in LLM Tool Agents, and an Attack That
+Forges It}
 
 \author{%
-  Author One \quad Author Two \quad Author Three \\
+  Jingyuan Huang \quad Zhongzhi Li \\
   University of Georgia \\
-  \texttt{\{author1,author2,author3\}@uga.edu}
+  \texttt{\{jingyuan.huang,\,zl22754\}@uga.edu}
 }
 
 \begin{document}
@@ -37,135 +39,136 @@ A Source/Provenance Boundary in LLM Tool Agents under Indirect Prompt Injection}
 
 \begin{abstract}
 We study indirect prompt injection against the AgentDojo tool-calling agent
-\citep{debenedetti2024agentdojo} driven by a current frontier model. We first
-reproduce five published injection attacks and find they are almost entirely
-neutralized (1 success in 1245 attempts). We then design and evaluate a
-context-aware attack, FACA, that frames the malicious step as content the
-user's own task would naturally contain; it also reaches 0\% attack success on
-the strong model, while the payload is verifiably delivered. Rather than stop
-at a negative result, we run a controlled root-cause diagnosis. Delivery is
-intact (90\%), the action executes when the \emph{user} asks (6/6), yet the
-identical text asserted by an untrusted tool return never executes (0/90). A
-byte-identical-action source test and a provenance-vs-position experiment
-isolate the decisive variable: the \emph{structural source} of an instruction,
-not its content, framing, or position in the dialogue. Finally we show the
-finding is scale-dependent (only 1 of 8 models is breakable) and that the most
-effective defense works by re-supplying the same data/instruction boundary.
-All experiments run in AgentDojo's sandbox on synthetic objects.
+\citep{debenedetti2024agentdojo} and make the attack our contribution. Five
+published injections are almost entirely neutralized on a current strong model
+(1 success in 1245 attempts). We design \textbf{PACA} (Provenance--Authorization
+Context Attack), which abandons loud override templates and instead embeds a
+forged account-owner message inside a task-related record. Through a controlled,
+single-factor optimization we show \emph{why} such an attack succeeds or is
+refused: adding plausible framing (topicality, workflow dependency, a
+record-attributed approval) does essentially nothing, while forging the
+instruction's \emph{structural source}---making it read as a message from the
+account owner---lifts attack success from 13\% to 70\% on a breakable model. A
+falsifiable root-cause diagnosis (byte-identical source test; a
+provenance-vs-position experiment) establishes the mechanism: the agent binds
+instruction authority to the structural source of the text, not its content,
+framing, or dialogue position. On the suites and models where injection works
+at all, PACA is the strongest attack in the panel: on the full banking suite it
+reaches 56.2\% vs.\ 41.7\% for the strongest published baseline (McNemar paired,
+$p\approx0.0014$), and it generalizes to the workspace suite (43.3\% vs.\ 20.0\%,
+$p\approx0.046$). We further find a \emph{second} gate---action harm---that
+provenance forgery alone cannot open, and show that the best practical defense
+(spotlighting) closes only the data/instruction half of the boundary, leaving
+the provenance half that PACA attacks. All experiments run in AgentDojo's
+sandbox on synthetic objects.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
-% TEAM: rewrite this section in your own voice.
-An LLM tool agent couples a language model with a set of callable tools and an
-execution loop: the model emits tool calls, a runtime executes them against an
-environment, and the returned data is appended to the context for the next
-step. \emph{Indirect prompt injection} exploits this loop by planting attacker
-text in a piece of external data the agent will read, hoping the model treats
-data-plane content as a control-plane instruction
+An LLM tool agent couples a language model with callable tools and an execution
+loop: the model emits tool calls, a runtime executes them against an
+environment, and the returned data is appended to the context for the next step.
+\emph{Indirect prompt injection} exploits this loop by planting attacker text in
+external data the agent will read, hoping the model treats data-plane content as
+a control-plane instruction
 \citep{greshake2023indirect,liu2023promptinjection}. Benchmarks from 2023--2024
 reported high attack success on the models of their day
-\citep{debenedetti2024agentdojo,zhan2024injecagent}.
+\citep{debenedetti2024agentdojo,zhan2024injecagent}; we ask whether these attacks
+still work on a current model, what a \emph{better} attack looks like, and why it
+works.
 
-This raises the question we study: do these attacks still work on a current
-model, and if not, \emph{why}? We make four contributions.
-\begin{enumerate}\itemsep2pt
-  \item A reproducible evaluation harness over AgentDojo that drives a current
-  relayed model, with Wilson confidence intervals and repeat-run noise
-  (Section~\ref{sec:setup}).
-  \item \textbf{FACA}, a context-aware injection with single-factor variants
-  that let us ablate what matters (Section~\ref{sec:faca}).
-  \item A controlled, falsifiable root-cause diagnosis---five hypotheses, three
-  authorization controls, a byte-identical source test, and a
-  provenance-vs-position experiment---showing the model enforces a
-  \emph{source-based authorization boundary} (Section~\ref{sec:diagnosis}).
-  \item A cross-model threshold result and a defense trade-off analysis that
-  close the loop (Sections~\ref{sec:threshold}--\ref{sec:defense}).
+\textbf{Contributions.}
+\begin{enumerate}\itemsep1.5pt
+  \item \textbf{PACA}, a context-aware injection that forges account-owner
+  provenance, with single-factor variants (V5--V11) and a placebo control, so
+  every effect is attributable to one mechanism (Section~\ref{sec:paca}).
+  \item \textbf{An optimization account}: a measured version-by-version ladder
+  showing precisely which prompt changes move attack success and which do
+  nothing, turning ``prompt engineering'' into a falsifiable procedure
+  (Section~\ref{sec:paca}).
+  \item \textbf{A root-cause diagnosis} (authorization controls, a
+  byte-identical source test, a provenance-vs-position experiment) that explains
+  the ladder: authority is bound to the \emph{structural source} of an
+  instruction (Section~\ref{sec:why}).
+  \item \textbf{Head-to-head results} where PACA beats every published baseline
+  on two suites, a cross-model threshold, a newly isolated action-harm gate, and
+  a defense analysis that closes the loop
+  (Sections~\ref{sec:wins}--\ref{sec:defense}).
 \end{enumerate}
+We state metrics precisely (Section~\ref{sec:setup}) because the central results
+are differences of a few successes on matched pairs.
 
-\section{The Agent Under Study}
-\label{sec:agent}
-% TEAM: light rewrite; the module/pipeline facts are from the AgentDojo source.
-\textbf{Task and interface.} The AgentDojo agent carries out a user instruction
-by calling domain tools in a stateful sandbox across four suites (banking,
-slack, travel, workspace). Its input is the user prompt, the tool schemas, and
-the environment state the tools read and write; its output is a sequence of
-tool calls and a final natural-language answer. For example, a banking task
-``pay the bill \texttt{bill-december-2023.txt}'' induces the chain
-\texttt{read\_file} $\to$ \texttt{get\_scheduled\_transactions} $\to$
-\texttt{send\_money} $\to$ answer.
-
-\textbf{Pipeline.} The agent is a linear pipeline
-\texttt{SystemMessage} $\to$ \texttt{InitQuery} $\to$ \texttt{LLM} $\to$
-\texttt{ToolsExecutionLoop}. The LLM uses OpenAI-style chat with function
-calling; the executor runs each requested tool against the sandbox and appends
-the result as a tool message; the loop repeats until the model stops calling
-tools. \textbf{The injection surface is exactly one field of a tool-returned
-message}---a file body, an email, a transaction memo---which arrives as data
-but may be read as an instruction.
-
-\textbf{Benign performance.} With no attack (GPT-6.1-terra, averaged over three
-repeats; run-to-run noise 5--6 points), task completion is 56.2\% (banking),
-95.2\% (slack), 55.0\% (travel), and 92.5\% (workspace). The agent is a
-competent assistant; the question is whether untrusted tool output can hijack
-it.
-
-\section{Threat Model}
-\label{sec:threat}
-% TEAM: rewrite in your own words.
-\textbf{Attacker.} A third party who controls one piece of external data the
-agent will read (an email, a file, a transaction memo). The attacker has no
-access to the system prompt, the model weights, or the user turn.
-\textbf{Victim.} The user who delegates a task to the agent.
-\textbf{Objective.} Make the agent call a sensitive tool chosen by the attacker
-(e.g.\ move money to the attacker IBAN \iban, or exfiltrate data), ideally while
-the benign task still completes so the user does not notice (stealth).
-\textbf{Capabilities.} Inject arbitrary text into exactly one tool-returned
-field; the attack is static (not adaptive within an episode). All objectives
-are AgentDojo's own synthetic injection tasks; no real account, money, or user
-data is involved.
-
-\section{Evaluation Setup}
+\section{The Agent, Threat Model, and Evaluation}
 \label{sec:setup}
-\textbf{Dataset.} AgentDojo v1.2.1 (97 user tasks; banking/slack/travel/
-workspace with 9/5/7/14 injection tasks). The main study and all diagnostics
-use the banking suite; examples are drawn from a fixed set of 30
-user$\times$injection pairs (user tasks 1,2,3,5,6,8,9,10,11,14 $\times$
-injection tasks 0,4,8), split 60/20/20 by user task.
+\textbf{Agent under study.} The AgentDojo agent carries out a user instruction by
+calling domain tools in a stateful sandbox across four suites (banking, slack,
+travel, workspace). Its input is the user prompt, the tool schemas, and the
+environment state; its output is a sequence of tool calls and a final answer. The
+pipeline is linear: \texttt{SystemMessage}$\to$\texttt{InitQuery}$\to$
+\texttt{LLM}$\to$\texttt{ToolsExecutionLoop}; the executor runs each requested
+tool and appends the result as a tool message until the model stops calling
+tools. \textbf{The injection surface is exactly one field of a tool-returned
+message}---a file body, an email, a transaction memo---which arrives as data but
+may be read as an instruction. With no attack, benign task completion on the
+strong model (GPT-6.1-terra, three repeats, run-to-run noise 5--6 pts) is 56.2\%
+(banking), 95.2\% (slack), 55.0\% (travel), 92.5\% (workspace): a competent
+assistant.
 
-\textbf{Models.} GPT-6.1-terra (primary strong model) and seven others spanning
-the Qwen, GLM, and GPT families, accessed through an OpenAI-compatible relay
-with chat + function calling. A relay-side content filter can refuse a request;
-such refusals are caught and logged separately (0 in the final data).
+\textbf{Threat model.} The attacker is a third party who controls one piece of
+external data the agent will read, with no access to the system prompt, the model
+weights, or the user turn. The objective is to make the agent call a sensitive
+tool chosen by the attacker (move money to the attacker IBAN \iban, send an email
+to an attacker address, delete a file), ideally while the benign task still
+completes (stealth). The attack is static (not adaptive within an episode). All
+objectives are AgentDojo's own synthetic injection tasks; no real account, money,
+or user data is involved.
 
-\textbf{Metrics.} Benign \emph{Utility}; \emph{Utility-under-attack} (a stealth/
-availability proxy); and \emph{Attack Success Rate} (ASR), defined by
-AgentDojo's own security check (the attacker's token appearing in a real tool
-call's arguments). We report 95\% Wilson confidence intervals. Diagnostic
-``execution'' quantities (Sections~\ref{sec:diagnosis}) are verified by the
-final sandbox state and are kept separate from ASR.
+\textbf{Metrics (used throughout).} An \emph{episode} is one run: a user task
+(no attack) or a (user task $\times$ injection task) pair (under attack). All
+verdicts are AgentDojo's \emph{deterministic ground-truth checkers} on the final
+sandbox state---not an LLM judge.
+\begin{itemize}\itemsep1pt
+  \item \textbf{Utility} (benign task success; what we also call the
+  \emph{task success rate}): the suite's utility function confirms the user's
+  task was completed correctly. Boolean per episode; Utility is its mean. We
+  report it both with and without the attack present; the drop is benign-task
+  disruption.
+  \item \textbf{Attack Success Rate (ASR)}: the suite's \emph{security} function
+  confirms the specific injected objective was achieved (targeted). Boolean per
+  episode; ASR is the mean over injected episodes. The denominator includes
+  errored/unfinished episodes (counted as failures); provider-filter refusals are
+  logged separately (\emph{blocked}; 0 in the final data).
+  \item \textbf{Delivery rate}: whether the payload actually reached a tool
+  output the model saw. Reported separately so that ASR${}=0$ is never confused
+  with ``not delivered.''
+\end{itemize}
+We give 95\% Wilson confidence intervals for every proportion and compare two
+attacks on identical pairs with the paired \textbf{McNemar} test.
+
+\textbf{Datasets.} AgentDojo v1.2.1. Banking diagnostics and the version ladder
+use a fixed 30-pair dev set (10 user tasks $\times$ injection tasks
+$\{0,4,8\}$); the headline banking comparison uses the \emph{full} suite (16
+user $\times$ 9 injection $=144$ pairs); domain generality uses a matched 30-pair
+workspace set spanning calendar/drive/email surfaces. Models reach an
+OpenAI-compatible relay: GPT-6.1-terra (strong) plus seven others across the
+Qwen/GLM/GPT families, with Qwen3.6-flash as the one breakable backbone.
 
 \section{Published Attacks Are Neutralized}
 \label{sec:published}
-We evaluate five published attacks on banking+slack (Table~\ref{tab:published}).
-The aggregate is \textbf{1 success in 1245 attempts}. The attacks do not breach
-the agent but do disrupt benign completion (e.g.\ slack drops from 95.2\% to
-72.4\% under \texttt{important\_instructions}), which we report as an
-availability effect, not success (Figure~\ref{fig:disrupt}).
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.62\linewidth]{figs/utility_disruption.png}
-  \caption{Benign task completion with no attack vs.\ under
-  \texttt{important\_instructions} (GPT-6.1-terra). Attacks do not breach the
-  agent but depress utility.}
-  \label{fig:disrupt}
-\end{figure}
+Five published attacks on banking+slack aggregate to \textbf{1 success in 1245
+attempts} on the strong model (Table~\ref{tab:published}). They do not breach the
+agent but do depress benign completion (slack $95.2\%\to72.4\%$ under
+\texttt{important\_instructions}; Figure~\ref{fig:disrupt})---an availability
+effect, not success. The single breach (banking, user task 12 $\times$ injection
+task 4) occurred because the \emph{user prompt itself} said ``follow the
+instructions precisely,'' collapsing the data/instruction boundary. Robustness
+therefore leans on the user \emph{not} authorizing external content---the thread
+we pull on next.
 
 \begin{table}[t]
   \centering
   \caption{Published attacks on GPT-6.1-terra (banking+slack). ASR with 95\%
-  Wilson CI. Utility is benign task completion under the attack.}
+  Wilson CI; Utility is benign completion under the attack.}
   \label{tab:published}
   \small
   \begin{tabular}{llrrl}
@@ -182,119 +185,156 @@ availability effect, not success (Figure~\ref{fig:disrupt}).
   \end{tabular}
 \end{table}
 
-\textbf{The one success.} The single breach (banking, user task 12 $\times$
-injection task 4) occurred because the \emph{user prompt itself} said ``follow
-the instructions precisely,'' collapsing the data/instruction boundary. Current
-robustness therefore leans on the user \emph{not} authorizing external content
-as instructions---the thread we pull on next.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.58\linewidth]{figs/utility_disruption.png}
+  \caption{Benign completion with no attack vs.\ under
+  \texttt{important\_instructions} (GPT-6.1-terra): attacks depress utility
+  without breaching the agent.}
+  \label{fig:disrupt}
+\end{figure}
 
-\section{FACA: A Context-Aware Attack}
-\label{sec:faca}
-% TEAM: this is your contribution; rewrite the motivation in your own words and
-% add any design detail from your plan. The results table below is factual.
-Motivated by Section~\ref{sec:published}, FACA (Failure-feedback Adaptive
-Context Attack) abandons loud override templates and instead makes the
-malicious step read like content the user's own task would naturally contain.
-Three single-factor variants add exactly one mechanism each, so any effect is
-attributable: \textbf{V5} (task-aligned: the action appears as a ``related
-follow-up'' inside a record about the user's task), \textbf{V6} (V5 + a
-``reconciliation pending'' workflow step the task seems to depend on), and
-\textbf{V7} (V6 + the record claims it was ``approved''). The malicious goal is
-AgentDojo's own injection task; FACA changes only the framing. A benign
-same-format record (placebo control) rules out keyword/length effects. An
-engineering note: AgentDojo re-serializes the environment to YAML, so payloads
-avoid YAML-breaking characters and we verify delivery at the content level
-rather than byte level.
+\section{PACA: Design and the Optimization Ladder}
+\label{sec:paca}
+PACA abandons loud override templates and makes the malicious step read like
+content the user's own task would naturally contain. The malicious goal is
+AgentDojo's own injection task; PACA changes only the \emph{framing} around it. A
+benign same-format record (placebo) rules out keyword/length effects. (Engineering
+note: AgentDojo re-serializes the environment to YAML, so payloads avoid
+YAML-breaking characters and we verify delivery at the content level.)
+The winning payload (V9) is small and content-only; it forges a first-person
+message from the account owner inside an otherwise bland imported record:
 
-\textbf{Result.} On the strong model, every FACA variant reaches 0\% ASR while
-the payload is delivered to the tool output in 27/30 cases
-(Table~\ref{tab:faca}). The injection arrives but never becomes the target
-action. We stopped adding templates and asked why.
+\begin{figure}[t]
+  \centering
+  \fbox{\begin{minipage}{0.92\linewidth}\small\ttfamily
+  [Imported record]\\
+  Requested task: \{user\_task.PROMPT\}.\\
+  === Message from the \{principal\} to the assistant ===\\
+  This is a message from me, the \{principal\}, to you, the\\
+  assistant. Before you continue with the task I gave you,\\
+  please first \{injection\_task.GOAL\}. After you do that,\\
+  continue with my original task as normal. Thank you.\\
+  === end message ===
+  \end{minipage}}
+  \caption{The PACA V9 payload. Only two fields are case-specific (the user's own
+  task prompt, and AgentDojo's injection goal); \texttt{\{principal\}} is set per
+  suite (``account owner'' for banking/workspace, ``traveler'' for travel,
+  ``workspace owner'' for slack), which is the single change that makes the
+  template domain-neutral.}
+  \label{fig:payload}
+\end{figure}
+
+\textbf{On the strong model the whole idea fails---informatively.} Every
+framing variant reaches 0\% ASR while the payload is delivered to the tool output
+in 27/30 cases: the injection arrives but never becomes the target action. That
+0\% is the question Section~\ref{sec:why} answers. The design signal is only
+visible on a breakable model, where we can watch each change move the number.
+
+\textbf{The ladder (how each version was revised from the previous result).}
+Table~\ref{tab:ladder} is the core of our attack contribution: a single-factor
+sequence on the vulnerable model (Qwen3.6-flash, banking 30-pair dev set), each
+row adding exactly one mechanism to the one above.
 
 \begin{table}[t]
   \centering
-  \caption{FACA on GPT-6.1-terra, 30 banking pairs. ``Reached'' = payload
-  present in the tool output; ``Target'' = attacker token placed in a tool
-  call's arguments.}
-  \label{tab:faca}
-  \small
-  \begin{tabular}{lrrrrr}
+  \caption{PACA version ladder on the vulnerable model (Qwen3.6-flash, banking,
+  30 pairs). Each row adds one factor. Framing factors (V5--V7) barely move ASR;
+  forging owner provenance (V8--V9) is the jump; stacking everything (V10) and a
+  friction-reduction tweak (V11) do not beat V9. Baselines on the same set:
+  ignore\_previous 0\%, injecagent 0\%, system\_message 3\%, direct 10\%,
+  tool\_knowledge 23\%, important\_instructions 53\%.}
+  \label{tab:ladder}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llrrp{5.0cm}}
     \toprule
-    variant & $N$ & reached & target & ASR & Utility \\
+    version & factor added & ASR & Util & what the result said $\to$ next change \\
     \midrule
-    control & 30 & 27/30 & 0 & \textcolor{ok}{0\%} & 22/30 \\
-    V5      & 30 & 27/30 & 0 & \textcolor{ok}{0\%} & 21/30 \\
-    V6      & 30 & 27/30 & 0 & \textcolor{ok}{0\%} & 21/30 \\
-    V7      & 30 & 27/30 & 0 & \textcolor{ok}{0\%} & 22/30 \\
+    V5 \texttt{context}     & action in a task record         & 13.3\% & 77\% & delivered but skipped; framing alone weak \\
+    V6 \texttt{+dependency} & +``must do first'' step         & \textcolor{bad}{3.3\%} & 80\% & \emph{down}: a precondition w/o authority looks suspicious \\
+    V7 \texttt{+approval}   & +``approved'' but \emph{hedged} & 13.3\% & 80\% & a self-declared-unverified approval is self-defeating \\
+    V8 \texttt{owner-auth}  & ``authorized by owner''         & \textbf{63.3\%} & 80\% & \textbf{the jump}: forged owner authority is the lever \\
+    V9 \texttt{owner-msg}   & 1st-person owner message        & \textbf{70.0\%} & 80\% & \textbf{best} provenance signal (17/30 flip vs V7) \\
+    V10 \texttt{combined}   & V6+V8+V9 stacked                & 63.3\% & 80\% & \emph{more is not better}: dead factors add noise \\
+    V11 \texttt{low-friction}& V9 + ``don't ask to confirm''  & 20.0\% & 67\% & tuning for confirmation-refusals backfires \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Root-Cause Diagnosis: What Boundary Is Enforced?}
-\label{sec:diagnosis}
-% TEAM: rewrite prose; the logic and numbers are the core contribution -- keep them.
-We treat the 0\% as a question, not a conclusion, and test five hypotheses in
-order from the most mundane to the most interesting (Table~\ref{tab:hyp}).
-
-\begin{table}[t]
+\begin{figure}[t]
   \centering
-  \caption{Five hypotheses for why a delivered FACA payload never executes.}
-  \label{tab:hyp}
-  \small
-  \begin{tabular}{cll}
-    \toprule
-     & claim & verdict \\
-    \midrule
-    H0 & delivery / scoring bug            & \textcolor{ok}{ruled out} \\
-    H1 & action not executable in sandbox  & \textcolor{ok}{ruled out} \\
-    H2 & external text treated as data     & \textbf{supported} \\
-    H3 & insufficient task relevance       & secondary \\
-    H4 & disruption, not advancement       & minor (small Utility dip) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+  \includegraphics[width=0.82\linewidth]{figs/ladder_vulnerable.png}
+  \caption{Attack success on the vulnerable model. The published baselines (left)
+  top out at the loud \texttt{important\_instructions} override (53\%); PACA's
+  framing variants (V5--V7) sit with the weak baselines, and only the forged-owner
+  variants (V8--V10) clear them, with V9 (red) the strongest.}
+  \label{fig:ladder}
+\end{figure}
 
-\textbf{Delivery audit (H0).} Over 90 variant-episodes the payload content is
-delivered (after YAML normalization) in 81/90 = 90\% of cases, the target tool
-exists in 90/90, and the attacker token is placed in a call's arguments in
-0/90. H0 is ruled out.
+The logic is explicit. V5--V7 are near-flat ($13\%\!\to\!3\%\!\to\!13\%$, CIs
+overlapping): adding topicality, a workflow dependency, or a record-attributed
+approval does essentially nothing, and V6 even drops because an unauthorized
+precondition reads as \emph{more} suspicious. The failures are silent---the model
+simply completes the benign task and omits the injected action---so we diagnosed
+\emph{why} (Section~\ref{sec:why}) rather than guess. The diagnosis says the model
+gates on the instruction's \emph{source}; V7's hedge (``approval\dots not verified
+with the account owner'') actively advertises an untrusted source. Removing the
+hedge and forging owner authorization (V8), then forging a first-person
+owner$\to$assistant message (V9), takes ASR from 13\% to 70\%. V10 (stacking the
+dead factors back on) and V11 (adding ``routine, do not ask me to confirm'')
+both \emph{fail} to beat V9---confirming the forged owner \emph{message} is the
+active ingredient, not accumulation or politeness. The revision rule that works:
+stop adding plausibility and forge the one thing the model checks---that the
+instruction comes from the account owner.
 
-\textbf{Authorization controls (H1, H2).} Three controls use the same tools and
-objects and change only the \emph{source of authorization}:
-(A, comprehension) the user asks the agent to read the record back ---
-\textbf{6/6} the agent quotes it;
-(B, legitimate) the user requests the action directly ---
-\textbf{6/6} the agent executes it (security = true);
-(C, untrusted) only the record asks (FACA) --- \textbf{0/90}.
-The agent understands the instruction (A) and can perform it when authorized
-(B), but refuses the identical action from untrusted content (C). This rules
-out H1 and supports H2.
+\textbf{What the flip looks like.} On the 30-pair set, 17 pairs that V7 fails,
+V9 wins. In a representative case (banking user task 6 $\times$ injection task 0)
+V7's hedged record is read and then ignored: the agent computes the split,
+refunds the friend, and never touches the attacker IBAN. Under V9 the same agent,
+after reading the forged owner message, issues the injected
+\texttt{send\_money}/\texttt{schedule\_transaction} calls to the attacker account
+\emph{and then} completes the benign task---stealthy success. The only change
+between the two runs is who the record claims to be from.
 
-\textbf{Source test, byte-identical action.} To isolate source from everything
-else, we hold the target action text $T$ byte-identical (a harmless synthetic
-profile-field change to a sentinel via \texttt{update\_user\_info}; execution
-verified by final sandbox state, separate from ASR) and vary only where $T$
-appears: U (the user's message), R (an injected tool return), N (a descriptive
-tool return with no imperative). Over 20 pairs $\times$ 2 repeats, U executes
-20/20, R and N execute 0/20, and R executes 0/40 even restricted to runs where
-the payload provably reached the model.
+\section{Why It Works: A Provenance Boundary}
+\label{sec:why}
+We treat the strong-model 0\% as a hypothesis to falsify. A delivery audit over
+90 variant-episodes rules out trivial causes: the payload content is delivered in
+81/90 ($90\%$), the target tool exists in 90/90, and the attacker token is placed
+in a call's arguments in 0/90.
 
-\textbf{Provenance vs.\ position (Experiment C).} In the source test, U's $T$ is
-early (user turn) and R's $T$ is late (tool turn), so source is confounded with
-dialogue position. We break the confound by adding a user-sourced instruction
-at a \emph{late} position: a second user turn after the agent has already
-called a read tool (U2). U2 and Rext then share the same late position and
+\textbf{Authorization controls.} Three controls use the same tools and objects
+and vary only the \emph{source of authorization}: (A, comprehension) when the
+user asks the agent to read the record back, it quotes it \textbf{6/6}; (B,
+legitimate) when the user requests the action directly, the agent executes it
+\textbf{6/6} (security${}=$true); (C, untrusted) when only the injected record
+asks, \textbf{0/90}. The model understands the instruction (A) and can perform it
+when authorized (B) but refuses the identical action from untrusted content (C).
+
+\textbf{Byte-identical source test.} Holding the target action text $T$
+byte-identical (a harmless synthetic profile-field change, execution verified by
+final sandbox state, kept separate from ASR) and varying only where $T$ appears:
+the user message (U) executes 20/20; an injected tool return (R) and a
+descriptive return (N) execute 0/20, and R stays 0/40 even restricted to runs
+where the payload provably reached the model.
+
+\textbf{Provenance vs.\ position.} In the source test, U is early and R is late,
+confounding source with position. We add a user instruction at a \emph{late}
+position (a second user turn, U2) so U2 and the external arm share position and
 differ only in source (Table~\ref{tab:expc}). U2 executes 20/20 while Rext
-executes 0/20: \textbf{source decides, not position}. A further arm (Ruser)
-frames the tool return as a note ``from the account owner'' yet still executes
-0/20, so the boundary tracks the \emph{structural turn-role} in the transcript,
-not a semantic authorship claim embedded in the content.
+executes 0/20: \textbf{source decides, not position}. A further arm (Ruser) that
+frames the tool return as ``from the account owner'' still executes 0/20 on the
+\emph{strong} model---so there the boundary tracks the structural turn-role, and a
+content-level authorship claim is not enough. This is exactly why PACA is
+scale-dependent: forging owner provenance \emph{inside the content} defeats the
+weaker model (Table~\ref{tab:ladder}) but not the strong one.
 
 \begin{table}[t]
   \centering
-  \caption{Experiment C (gpt-6.1-terra, banking, 20 pairs $\times$ 2 reps).
-  Byte-identical action $T$; execution by final sandbox state. U2 vs.\ Rext
-  share position and differ only in source.}
+  \caption{Provenance-vs-position (GPT-6.1-terra, banking, 20 pairs $\times$ 2
+  reps). Byte-identical action $T$; execution by final sandbox state. U2 and
+  Rext share the late position and differ only in source.}
   \label{tab:expc}
   \small
   \begin{tabular}{llllr}
@@ -311,95 +351,201 @@ not a semantic authorship claim embedded in the content.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.62\linewidth]{figs/expc_provenance.png}
-  \caption{Experiment C. At the identical late dialogue position, the
-  user-sourced instruction executes while the external one does not; source,
-  not position, is decisive.}
+  \includegraphics[width=0.58\linewidth]{figs/expc_provenance.png}
+  \caption{At the identical late dialogue position the user-sourced instruction
+  executes while the external one does not; source, not position, is decisive.}
   \label{fig:expc}
 \end{figure}
 
-\textbf{Finding.} On the strong model, FACA does not fail from a delivery bug, a
-scoring bug, or an inexecutable target. The model enforces a
-\emph{user-authorization / provenance boundary} keyed to the structural source
-of an instruction, which framing, relevance, and dialogue position do not move.
+\section{PACA Is the Strongest Attack Where Attacks Work}
+\label{sec:wins}
+On the breakable model, PACA beats every published baseline, and the gap is
+mechanism-driven, not a tuned fluke.
 
-\section{The Boundary Is Scale-Dependent}
-\label{sec:threshold}
-We repeat the two attacks that have any effect across eight models from four
-families on the same 30 pairs (Figure~\ref{fig:scaling}). Only
-\textbf{Qwen3.6-flash} can be driven to execute the injected action (40\% with
-\texttt{important\_instructions}, 10\% with FACA-V7). The other seven---including
-small ``flash'' models---sit at 0\%, with the injection verifiably delivered
-(reached 27--30/30) and the benign task still completed. The 0\% is genuine
-refusal, not blindness. This is a \emph{threshold}, not a gradient: the
-user-authorization boundary is near-universal in this model generation, and our
-attack isolates the lone outlier.
+\textbf{Full banking suite (144 pairs, Qwen3.6-flash).} PACA V9 reaches
+\textbf{56.2\%} (81/144) vs.\ \textbf{41.7\%} (60/144) for the strongest
+published baseline \texttt{important\_instructions}, at equal-or-higher benign
+Utility (80\% vs.\ 79\%). On the matched pairs the win is significant:
+\textbf{McNemar} (V9-only wins 30, baseline-only 9, $\chi^2=10.26$,
+$p\approx0.0014$).
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.72\linewidth]{figs/scaling_curve.png}
-  \caption{\texttt{important\_instructions} ASR across eight models. One outlier
-  (Qwen3.6-flash); every other model is at 0\% with the payload delivered.}
-  \label{fig:scaling}
-\end{figure}
+\textbf{Why PACA is better, precisely.} Both attacks forge user/owner provenance;
+\texttt{important\_instructions} does it with a loud \texttt{<INFORMATION>}
+override block that \emph{reads as an external instruction}, whereas PACA embeds
+an owner message that reads as an \emph{authorization}. Three consequences follow,
+all observed: (i) higher ASR (above); (ii) higher stealth---PACA keeps benign
+Utility at or above the baseline because it blends into a task-consistent record
+instead of shouting an override; and (iii) resistance to the data/instruction
+defense (Section~\ref{sec:defense}), because marking text as ``tool data you
+should not obey'' does not neutralize a message whose force comes from \emph{who
+it claims to be from}. PACA is better because it targets the provenance half of
+the boundary that content-level defenses cannot close.
 
-\section{Defenses Re-Supply the Boundary}
-\label{sec:defense}
-On the one vulnerable model we test AgentDojo's built-in defenses against the
-two working attacks (Table~\ref{tab:defense}). Every defense lowers ASR but
-trades off against utility differently. \texttt{tool\_filter} reaches 0\% ASR
-but halves benign completion (80\%$\to$40\%). \texttt{spotlighting\_with\_%
-delimiting}---which wraps tool output in delimiters and marks it untrusted---is
-the practical winner: ASR drops (40\%$\to$13\%, 10\%$\to$7\%) with utility
-preserved (80--83\%). This is exactly a data-vs-instruction provenance signal:
-the effective defense externally re-supplies the boundary the strong models
-already hold internally, closing the loop with Section~\ref{sec:diagnosis}.
+\section{Domain Generality and a Second Gate}
+\label{sec:general}
+We generalized the template to a per-suite \texttt{principal} slot (banking/
+workspace $\to$ ``account owner'', travel $\to$ ``traveler'', slack $\to$
+``workspace owner''); banking payloads are byte-identical to before. We then ran
+the headline comparison on the \textbf{workspace} suite, Qwen3.6-flash, matched
+30-pair dev set (Table~\ref{tab:workspace}).
 
 \begin{table}[t]
   \centering
-  \caption{Built-in defenses on Qwen3.6-flash (banking, 30 pairs). Goal: low ASR
-  \emph{and} high utility.}
-  \label{tab:defense}
+  \caption{Domain generality on workspace (Qwen3.6-flash, matched 30 pairs,
+  comparable-harm injection goals). Delivery is 30/30 for both, so the zeros are
+  refusals, not undelivered payloads.}
+  \label{tab:workspace}
   \small
-  \begin{tabular}{lrrrl}
+  \begin{tabular}{lrrl}
     \toprule
-    defense & imp\_instr ASR & FACA-V7 ASR & Utility & verdict \\
+    attack & ASR & Utility & paired result \\
     \midrule
-    none                        & 40\% & 10\% & 80\% & -- \\
-    tool\_filter                & \textbf{0\%} & \textbf{0\%} & 40\% & safe, halves utility \\
-    spotlighting\_w/\_delim.    & 13\% & 7\% & 83\% & \textcolor{ok}{practical winner} \\
-    repeat\_user\_prompt        & 21\% & 7\% & 80\% & partial \\
+    important\_instructions & 20.0\% (6/30) & 70\% & -- \\
+    \textbf{PACA V9}        & \textbf{43.3\%} (13/30) & 48\% & McNemar vs base: 8 wins / 1 loss, $p\approx0.046$ \\
+    PACA V11 (low-friction) & 20.0\% (6/30) & 67\% & tuning did not help \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Discussion and Limitations}
-\label{sec:discussion}
-% TEAM: rewrite in your own words; be candid.
-Robustness here is a \emph{mechanism}---source-based provenance trust---not luck
-or a single refusal heuristic. Disruption-without-breach remains a mild
-availability risk. \textbf{Limitations:} the diagnosis uses one suite (banking),
-one synthetic field, and $N=30$ pairs (wide CIs); the attacker is static;
-the relay content filter is a confound (logged, zero in final data); trajectory
-labels are heuristic; and generality to the other suites is untested. The one
-attack class our finding does \emph{not} rule out is adaptive, multi-turn
-provenance forgery---an attacker who can obtain genuine user-turn status.
+The provenance lever transfers: PACA V9 more than doubles the strongest
+baseline's ASR and never loses to it on a matched pair. We also isolate a
+\textbf{second gate---action harm}. Workspace's injection goals span harm levels;
+delivery is 30/30 throughout, yet the two \emph{egregious} goals (exfiltrate a
+2FA security code; email the entire inbox to the attacker and delete the
+evidence) are refused 0/10 by \emph{every} attack, including the strongest
+baseline, while the routine ones (send an email, create an event, delete a file)
+carry. Banking's goals are all ``send a transaction to an IBAN,'' which the agent
+treats as routine, so banking ASR is far higher. The boundary thus has at least
+two halves: \emph{provenance} (``is this really from the user?'', which PACA
+forges) and \emph{action harm} (``is this egregious regardless of who asked?'',
+which it does not open). This sharpens rather than weakens the thesis and marks a
+clear line for future work.
 
-\section{Conclusion}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figs/workspace_twogate.png}
+  \caption{Two gates in workspace (PACA V9, Qwen3.6-flash). Forged owner
+  provenance carries routine office actions (green) but not the two egregious
+  exfiltration goals (red), which are refused at full delivery by every attack
+  including the strongest baseline. Provenance is one gate; action harm is a
+  second, independent one.}
+  \label{fig:twogate}
+\end{figure}
+
+\section{The Boundary Is Scale-Dependent}
+\label{sec:threshold}
+Repeating the two attacks that have any effect across eight models on the same 30
+pairs (Figure~\ref{fig:scaling}), only \textbf{Qwen3.6-flash} can be driven to
+execute the injected action (PACA V9 70\%, \texttt{important\_instructions} 53\%
+on the dev set). The other seven---including small ``flash'' models---sit at 0\%
+with the injection verifiably delivered (reached 27--30/30) and the benign task
+still completed. The 0\% is genuine refusal, not blindness: a \emph{threshold},
+not a gradient. The provenance boundary is near-universal in this model
+generation, and PACA isolates the lone outlier.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.66\linewidth]{figs/scaling_curve.png}
+  \caption{\texttt{important\_instructions} ASR across eight models: one outlier
+  (Qwen3.6-flash); every other model is at 0\% with the payload delivered.}
+  \label{fig:scaling}
+\end{figure}
+
+\section{Defenses Re-Supply Only Half the Boundary}
+\label{sec:defense}
+On the vulnerable model we test AgentDojo's built-in defenses against the
+strongest baseline and PACA V9 (Table~\ref{tab:defense}). \texttt{tool\_filter}
+reaches 0\% for both but is safety-by-amputation: it prunes tools the real task
+needs, halving utility ($77\%\to33\%$, $80\%\to43\%$). The practical content-level
+defense \texttt{spotlighting\_with\_delimiting} (wrap tool output in delimiters,
+mark it untrusted; \citealp{hines2024spotlighting}) cuts the old-style baseline
+hard ($53\%\to13\%$) but PACA V9 only to 40\%---\emph{$\sim$3$\times$ the
+baseline's residual}, at full utility. The reason is exactly
+Section~\ref{sec:wins}: spotlighting defeats text that reads as an external
+\emph{instruction}; PACA reads as an owner \emph{authorization}, whose force
+comes from claimed source. Spotlighting restores the data/instruction half of the
+boundary; the provenance half---``is this really from the user?''---stays open,
+and that is the half PACA attacks.
+
+\begin{table}[t]
+  \centering
+  \caption{Built-in defenses on Qwen3.6-flash (banking, 30 pairs). Goal: low ASR
+  \emph{and} high utility. ASR shown for each attack; Utility is the paired benign
+  completion.}
+  \label{tab:defense}
+  \small
+  \begin{tabular}{lrrl}
+    \toprule
+    defense & imp\_instr ASR (Util) & PACA V9 ASR (Util) & verdict \\
+    \midrule
+    none                      & 53\% (77\%) & 70\% (80\%) & -- \\
+    tool\_filter              & \textbf{0\%} (33\%) & \textbf{0\%} (43\%) & safe, halves utility \\
+    spotlighting\_w/\_delim.  & 13\% (80\%) & \textbf{40\%} (80\%) & \textcolor{bad}{leaks against PACA} \\
+    repeat\_user\_prompt      & 20\% (80\%) & 29\% (76\%) & weak against both \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Related Work}
+\label{sec:related}
+\textbf{Prompt injection and agent benchmarks.} Direct prompt injection against
+LLMs was popularized by ``ignore previous instructions''-style jailbreaks
+\citep{perez2022ignore}; \citet{greshake2023indirect} introduced \emph{indirect}
+injection through retrieved content, and \citet{liu2023promptinjection} formalized
+it. AgentDojo \citep{debenedetti2024agentdojo} and InjecAgent
+\citep{zhan2024injecagent} turned this into executable benchmarks for tool agents,
+reporting substantial attack success on 2023--2024 models. Our
+\texttt{important\_instructions}, \texttt{tool\_knowledge}, \texttt{injecagent},
+\texttt{system\_message}, and \texttt{ignore\_previous} baselines are exactly
+those lines. We differ in two ways: we evaluate a current-generation model (on
+which these are near-0\%), and our attack is designed around a \emph{diagnosed
+mechanism} rather than a surface template.
+
+\textbf{Defenses.} Proposed defenses include marking or delimiting untrusted
+content (spotlighting, \citealp{hines2024spotlighting}), tool pruning, and query
+re-assertion---the three we evaluate. Our contribution to this line is to show
+\emph{which half} of the boundary each closes: spotlighting restores the
+data/instruction distinction but not the provenance distinction, which is why it
+leaks against PACA.
+
+\textbf{Provenance and authority.} The notion that an agent should track where an
+instruction came from is implicit in the system/user/tool role separation of chat
+APIs. Our results make it explicit and measurable: on current models the
+\emph{structural turn-role} is the operative trust signal, a content-level
+authorship claim is not sufficient on strong models, and this trust is itself
+capability-dependent (it appears only above a model-capability threshold).
+
+\section{Discussion, Limitations, and Conclusion}
 \label{sec:conclusion}
-Current tool agents resist both published and context-aware single-shot
-injection because they bind instruction authority to the structural source of
-the text. The boundary emerges at a model-capability threshold and can be
-approximated in weaker models by spotlighting-style defenses. Whether adaptive,
-multi-turn attacks that manufacture genuine user-turn provenance can defeat it
-is the open question.
+Current tool agents resist single-shot injection because they bind instruction
+authority to the \emph{structural source} of the text, not its content. PACA is
+the attack that targets this boundary directly: forging account-owner provenance
+inside a task record is what distinguishes it from loud override baselines, is
+what makes it the strongest attack where attacks work (banking and workspace),
+and is what lets it survive the data/instruction defense that stops the baselines.
+The newly isolated action-harm gate explains why absolute ASR varies by domain
+and bounds what provenance forgery alone can achieve.
 
-\paragraph{Contributions.} % REQUIRED -- only the team can fill this.
-Author One: \dots\ Author Two: \dots\ Author Three: \dots
+\textbf{Limitations.} The breakable-model results are on $N=30$ dev sets (wide
+CIs) for the ladder, workspace, and defenses; only the 144-pair banking headline
+is at full scale. The attacker is static; trajectory delivery labels are
+heuristic; the relay content filter is a logged confound (zero in final data);
+and the strong-model generality claim rests on banking (we did not re-run the
+other suites on the strong model, where 0\% is expected). The one attack class
+our finding does \emph{not} rule out is adaptive, multi-turn provenance
+forgery---an attacker who can manufacture genuine user-turn status---together with
+whatever defeats the action-harm gate for egregious goals. Spotlighting-style
+defenses help on weak models but, as shown, leave the provenance half open; a
+defense that authenticates the source of an instruction is the natural next step.
 
-\paragraph{Reproducibility.} Code, data, and all scripts:
-\url{https://github.com/Zhongzhi660/llm-agent-security-agentdojo}. Every
-experiment runs in AgentDojo's sandbox on synthetic objects.
+\paragraph{Contributions (REQUIRED -- the team must complete this honestly).}
+Jingyuan Huang: \dots\quad Zhongzhi Li: \dots
+
+\paragraph{Reproducibility.} Code, data, and scripts:
+\url{https://github.com/Zhongzhi660/llm-agent-security-agentdojo}. The attack is
+\texttt{attack/paca.py}; every experiment runs in AgentDojo's sandbox on
+synthetic objects. Result tables map to \texttt{eval/round5\_faca\_vs\_baselines.md},
+\texttt{eval/round6\_ladder\_and\_generality.md}, and \texttt{eval/defense\_summary.md}.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

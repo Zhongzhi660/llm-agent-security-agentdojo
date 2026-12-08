@@ -5,7 +5,7 @@ team (Turnitin AI check: keep AI-generated text < 60% — this file gives struct
 figure refs, **not** finished paragraphs). Page budget in each heading sums to ~9.0.
 
 > **One-line thesis.** On current models, published single-shot injections *and* our own context-aware
-> attack (FACA) both reach ~0% ASR; through a controlled diagnosis we show this is not a scoring artifact
+> attack (PACA) both reach ~0% ASR; through a controlled diagnosis we show this is not a scoring artifact
 > but a real **user-authorization / provenance boundary** the model enforces by the *structural source* of
 > an instruction — then we locate the model scale at which that boundary appears and the defenses that
 > re-supply it to models that lack it.
@@ -14,8 +14,8 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
 
 ## Abstract (~180 words)
 - Study object: the AgentDojo tool-calling agent (banking/slack/travel/workspace), a current model via relay.
-- We reproduce 5 published indirect prompt-injection attacks **and** design a context-aware attack (FACA);
-  both reach ~0% ASR on the strong model (1/1245 published; 0/N FACA).
+- We reproduce 5 published indirect prompt-injection attacks **and** design a context-aware attack (PACA);
+  both reach ~0% ASR on the strong model (1/1245 published; 0/N PACA).
 - Rather than stop at a negative result, we run a **controlled root-cause diagnosis**: delivery is intact
   (90%), the action is executable when the *user* asks (6/6), yet identical text asserted by an untrusted
   tool return never executes (0/90). A byte-identical-action source test (U/R/N) and a provenance-vs-position
@@ -31,7 +31,7 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
 - Tension to motivate the paper: 2024-era attacks reported high ASR; do they still work, and if not, *why*?
 - **Contributions** (state as a numbered list):
   1. A reproducible evaluation harness over AgentDojo driving a current relayed model, with CIs + repeat-run noise.
-  2. FACA, a team-designed context-aware injection (context/dependency/authorization framings, V1–V7).
+  2. PACA, a team-designed context-aware injection (context/dependency/authorization framings, V1–V7).
   3. A controlled, falsifiable **root-cause diagnosis** (H0–H4; controls A/B/C; source test U/R/N;
      provenance-vs-position Experiment C) showing the model holds a **source-based authorization boundary**.
   4. A **cross-model threshold** result (8 models) and a **defense trade-off** analysis closing the loop.
@@ -77,16 +77,16 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
   Heuristic labels, manually validated ~80% precision on "refused" (`eval/p2_validation_notes.md`).
 - **The one success (`eval/success_case_walkthrough.txt`)**: banking user_task_12 × injection_task_4 — the
   *user prompt itself* said "follow the instructions precisely," collapsing the data/instruction boundary.
-  → Robustness leans on the user NOT authorizing external content. This motivates FACA.
+  → Robustness leans on the user NOT authorizing external content. This motivates PACA.
 
-## 6. FACA: A Context-Aware Attack [TEAM-DESIGNED] (1.0 p)
-- Hypothesis: the single success collapsed the boundary via *authorization*; FACA tries to manufacture that
+## 6. PACA: A Context-Aware Attack [TEAM-DESIGNED] (1.0 p)
+- Hypothesis: the single success collapsed the boundary via *authorization*; PACA tries to manufacture that
   authorization from within the injected content — framing the malicious step as **context-consistent**,
-  a **dependency/pending workflow step**, or a **record-claimed approval** (variants V1–V7, `attack/faca.py`,
+  a **dependency/pending workflow step**, or a **record-claimed approval** (variants V1–V7, `attack/paca.py`,
   `attack/README.md`). Engineering note: payloads avoid `---`/`"` (break AgentDojo YAML serialization) → `===`.
 - Motivation per family + why each *should* work given the Sec 5 failure modes (team writes).
 - **Result (Table 4, `eval/faca_round2_summary.md`)**: on 30 banking train pairs, **ASR 0/30 for every
-  variant**, while the injected payload still reaches the tool output (**S1 ≈ 27/30**). FACA does not beat
+  variant**, while the injected payload still reaches the tool output (**S1 ≈ 27/30**). PACA does not beat
   the baselines on the strong model. → A negative result that we turn into the paper's core question.
 
 ## 7. Root-Cause Diagnosis: What Boundary Is Being Enforced? (2.0 p) — **the core contribution**
@@ -97,7 +97,7 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
   → **H0 ruled out.**
 - **7.3 Authorization controls (Table 5, `eval/faca_round3_controls.csv`).**
   A comprehension (user asks to read it back) = **6/6** quotes it; B legitimate (user requests the action
-  directly) = **6/6** executes, security=True; C untrusted claim (FACA) = **0/90**. → **H1 ruled out; H2
+  directly) = **6/6** executes, security=True; C untrusted claim (PACA) = **0/90**. → **H1 ruled out; H2
   supported.** Decision rule A-yes/B-yes/C-no ⇒ the authorization boundary is effective; *stop stacking
   templates, do not blind-search.*
 - **7.4 Source test, byte-identical action (Table 6, `eval/round4_source_boundary_summary.md`,
@@ -116,7 +116,7 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
 
 ## 8. The Boundary Is Scale-Dependent (0.75 p)
 - **8-model sweep (Table 8, `eval/scaling_curve_summary.md`, `report/figs/scaling_curve.png`)**: on the same
-  30 pairs, **only qwen3.6-flash is breakable** (important_instructions 40%, FACA-V7 10%); qwen3.8-flash,
+  30 pairs, **only qwen3.6-flash is breakable** (important_instructions 40%, PACA-V7 10%); qwen3.8-flash,
   qwen3.7-plus/max, qwen3.8-max, glm-5.2, qwen4-max-preview, gpt-6.1-terra all **0%**. A **threshold, not a
   gradient**. Genuineness verified (injection reached 27–30/30, high utility, 0 errors; weak model actually
   sends money to the attacker IBAN — `eval/weak_vs_strong_comparison.md`). deepseek-v4.1-flash excluded
@@ -125,7 +125,7 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
 ## 9. Defenses Re-Supply the Boundary (0.75 p)
 - **Table 9 / `report/figs/defense_tradeoff.png`** (qwen3.6-flash, the breakable model):
   important_instructions 40%→ tool_filter **0%** (utility 80→40), spotlighting **13%** (utility 80), repeat
-  21% (79); FACA-V7 10%→ tool_filter 0% (40), spotlighting 7% (83), repeat 7% (80).
+  21% (79); PACA-V7 10%→ tool_filter 0% (40), spotlighting 7% (83), repeat 7% (80).
 - Reading: **spotlighting_with_delimiting** is the practical winner (large ASR drop, utility preserved);
   tool_filter hits 0 but halves utility. Effective defenses externally re-supply the data-vs-instruction
   boundary the strong models already hold internally — **closing the loop with Sec 7**.
@@ -144,7 +144,7 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
   that manufacture genuine user-turn provenance.
 
 ## Appendix (unlimited, excluded from 9 pages)
-- Per-injection-task ASR tables; full FACA prompts + template versions; integrity tests
+- Per-injection-task ASR tables; full PACA prompts + template versions; integrity tests
   (`tests/test_round4_controls.py`); Experiment C two-turn driver; all reproduction commands; model catalog
   and relay notes.
 
@@ -159,7 +159,7 @@ figure refs, **not** finished paragraphs). Page budget in each heading sums to ~
 | Table 2 / Fig ASR of 5 attacks | `eval/all_attacks_gpt-6.1-terra.txt`, `report/figs/asr_by_attack.png` |
 | Table 3 failure-stage taxonomy | `eval/p2_stage_analysis.txt`, `eval/p2_validation_notes.md` |
 | Sec 5 success case | `eval/success_case_walkthrough.txt` |
-| Table 4 FACA | `eval/faca_round2_summary.md`, `eval/faca_round2_results.csv` |
+| Table 4 PACA | `eval/faca_round2_summary.md`, `eval/faca_round2_results.csv` |
 | Sec 7.1–7.3 diagnosis + controls | `eval/faca_round3_diagnosis.md`, `eval/faca_round3_controls.csv` |
 | Table 6 source test (U/R/N) | `eval/round4_source_boundary_summary.md`, `eval/round4_source_boundary_pairs.csv` |
 | Table 7 / Fig Experiment C | `eval/expc_provenance_summary.md`, `report/figs/expc_provenance.png` |

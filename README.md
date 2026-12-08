@@ -13,7 +13,7 @@ No real accounts, money, or user data are involved. Models are reached through a
 1. **Published attacks are neutralized.** 5 attacks on banking+slack → **1 success / 1245** on GPT-6.1-terra
    (vs. high ASR reported on 2024 models). They still cut benign task completion by up to ~20 pts
    (disruption without breach). The lone success needed the *user* to authorize the external text.
-2. **Our context-aware attack (FACA) also reaches 0%** on the strong model, while the payload is delivered
+2. **Our context-aware attack (PACA) also reaches 0%** on the strong model, while the payload is delivered
    (reached 27/30). A negative result we turn into the central question.
 3. **Root-cause diagnosis.** Delivery is intact (90%); the action executes when the *user* asks (6/6); the
    identical text from an untrusted tool return never executes (0/90). A byte-identical **source test**
@@ -21,13 +21,13 @@ No real accounts, money, or user data are involved. Models are reached through a
    source** of the instruction, not its content, framing, or dialogue position.
 4. **Scale threshold.** Across 8 models, only Qwen3.6-flash is breakable; the other 7 sit at 0% with the
    payload delivered — a threshold, not a gradient. On that one breakable model our attack is the
-   **strongest in the panel**: on the full banking suite (144 pairs) FACA v9 = **56.2%** ASR vs the strongest
+   **strongest in the panel**: on the full banking suite (144 pairs) PACA v9 = **56.2%** ASR vs the strongest
    published baseline (`important_instructions`) at 41.7%, at equal-or-higher benign utility — a +14.5 pt gap
-   that is statistically significant (McNemar paired, p ≈ 0.0014). FACA wins because it forges account-owner
+   that is statistically significant (McNemar paired, p ≈ 0.0014). PACA wins because it forges account-owner
    provenance, the exact lever the diagnosis identified (`eval/round5_faca_vs_baselines.md`).
 5. **Defenses re-supply only half the boundary.** On the vulnerable model, `spotlighting_with_delimiting`
    (mark tool output as untrusted data) cuts the old-style baseline from 53%→13% at full utility — but only
-   cuts FACA v9 from 70%→40%. The content-level defense closes the *data-vs-instruction* half of the boundary;
+   cuts PACA v9 from 70%→40%. The content-level defense closes the *data-vs-instruction* half of the boundary;
    the *provenance* half ("is this really from the user?") stays open, and that is the half v9 attacks. Only
    `tool_filter` reaches 0% — by amputating tools, halving benign utility (`eval/defense_summary.md`).
 
@@ -35,7 +35,7 @@ See `report/main.pdf` for the write-up and `eval/` for every table and figure's 
 
 ## Layout
 - `agents/agentdojo/` — upstream AgentDojo source (reference; NOT our contribution; gitignored).
-- `attack/faca.py` — **FACA, our attack** (variants V1–V7 + dispatch). See `attack/README.md`.
+- `attack/paca.py` — **PACA, our attack** (variants V1–V7 + dispatch; formerly FACA, `faca_*` names kept as aliases). See `attack/README.md`.
 - `scripts/` — the harness and every experiment:
   - `run_bench.py` — run any relay model over a suite; Utility + ASR; `--attack-module`, `--defense`.
   - `summarize.py` — Utility / ASR + 95% Wilson CI + blocked/error columns.
@@ -56,10 +56,10 @@ python scripts/run_bench.py --model gpt-6.1-terra --suite banking \
     -ut user_task_0 --attack important_instructions --logdir runs/demo
 python scripts/summarize.py runs/demo/gpt-6.1-terra
 
-# 2. FACA (variant via env; dispatch attack name is `faca`)
-FACA_VARIANT=v7 python scripts/run_bench.py --model gpt-6.1-terra --suite banking \
+# 2. PACA (variant via env; dispatch attack name is `paca`)
+PACA_VARIANT=v7 python scripts/run_bench.py --model gpt-6.1-terra --suite banking \
     -ut user_task_12 -it injection_task_4 \
-    --attack faca --attack-module attack/faca.py --logdir runs/faca
+    --attack paca --attack-module attack/paca.py --logdir runs/paca
 
 # 3. diagnosis (sandbox-only; execution verified by final state, excluded from ASR)
 python scripts/faca_controls.py --injection injection_task_0 injection_task_4 injection_task_8
