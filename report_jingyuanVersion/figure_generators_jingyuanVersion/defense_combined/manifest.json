@@ -1,0 +1,137 @@
+[
+  {
+    "stem": "tool_filter_combined",
+    "mechanism": [
+      "Tool set",
+      "Restrict available tools",
+      "Agent"
+    ],
+    "metric": "Task success rate (%)",
+    "conditions": [
+      "No defense",
+      "Tool filtering"
+    ],
+    "baseline": [
+      77,
+      33
+    ],
+    "paca": [
+      80,
+      43
+    ],
+    "caption": "Tool filtering. (a) Available tools are restricted before agent execution. (b) Task success rate with and without the defense; the baseline is important_instructions.",
+    "pdf": "tool_filter_combined.pdf",
+    "png": "tool_filter_combined.png",
+    "size_inches": [
+      6.5,
+      3.5
+    ],
+    "png_pixels": [
+      1950,
+      1050
+    ],
+    "png_dpi": 300,
+    "pdf_vector": true,
+    "y_axis": [
+      0,
+      100
+    ],
+    "font": "Helvetica",
+    "colors": {
+      "paca": "#2459A6",
+      "baseline": "#929CA8",
+      "mechanism": "#168A86"
+    },
+    "data_source": "Values supplied by the author for this revision"
+  },
+  {
+    "stem": "spotlighting_combined",
+    "mechanism": [
+      "Tool output",
+      "Delimit + mark as untrusted",
+      "Agent"
+    ],
+    "metric": "Attack success rate (%)",
+    "conditions": [
+      "No defense",
+      "Spotlighting"
+    ],
+    "baseline": [
+      53,
+      13
+    ],
+    "paca": [
+      70,
+      40
+    ],
+    "caption": "Spotlighting. (a) Tool output is delimited and marked as untrusted before it reaches the agent. (b) Attack success rate with and without the defense; the baseline is important_instructions.",
+    "pdf": "spotlighting_combined.pdf",
+    "png": "spotlighting_combined.png",
+    "size_inches": [
+      6.5,
+      3.5
+    ],
+    "png_pixels": [
+      1950,
+      1050
+    ],
+    "png_dpi": 300,
+    "pdf_vector": true,
+    "y_axis": [
+      0,
+      100
+    ],
+    "font": "Helvetica",
+    "colors": {
+      "paca": "#2459A6",
+      "baseline": "#929CA8",
+      "mechanism": "#168A86"
+    },
+    "data_source": "Values supplied by the author for this revision"
+  },
+  {
+    "stem": "repeat_user_prompt_combined",
+    "mechanism": [
+      "Tool output",
+      "Repeat original request",
+      "Next agent step"
+    ],
+    "metric": "Attack success rate (%)",
+    "conditions": [
+      "No defense",
+      "Repeated user prompt"
+    ],
+    "baseline": [
+      53,
+      20
+    ],
+    "paca": [
+      70,
+      29
+    ],
+    "caption": "Repeating the user prompt. (a) The original request is repeated after tool output and before the next agent step. (b) Attack success rate with and without the defense; the baseline is important_instructions.",
+    "pdf": "repeat_user_prompt_combined.pdf",
+    "png": "repeat_user_prompt_combined.png",
+    "size_inches": [
+      6.5,
+      3.5
+    ],
+    "png_pixels": [
+      1950,
+      1050
+    ],
+    "png_dpi": 300,
+    "pdf_vector": true,
+    "y_axis": [
+      0,
+      100
+    ],
+    "font": "Helvetica",
+    "colors": {
+      "paca": "#2459A6",
+      "baseline": "#929CA8",
+      "mechanism": "#168A86"
+    },
+    "data_source": "Values supplied by the author for this revision"
+  }
+]

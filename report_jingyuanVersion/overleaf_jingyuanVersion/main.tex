@@ -10,8 +10,18 @@
 \usepackage{xcolor}
 \usepackage{microtype}
 \usepackage{caption}
+\usepackage{placeins}
 \captionsetup{font=small,labelfont=bf}
-\setlength{\intextsep}{10pt}
+\setlength{\intextsep}{6pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{8pt}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
 \setlength{\abovecaptionskip}{6pt}
 \setlength{\belowcaptionskip}{3pt}
 \hypersetup{hidelinks}
@@ -39,15 +49,18 @@
 \caption{PACA overview: external content carries a claimed task-requester identity and a prerequisite relation to the original user task.}
 \label{fig:paper-overview}
 \end{figure}
-\clearpage
 \input{sections/introduction}
 \input{sections/related_work}
 \clearpage
 \input{sections/method}
+\FloatBarrier
+\input{sections/experimental_setup}
+\clearpage
 \input{sections/results}
 \clearpage
 \input{sections/conclusion}
 
+\setlength{\bibsep}{0pt}
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}

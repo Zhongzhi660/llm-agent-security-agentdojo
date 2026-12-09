@@ -1,0 +1,19 @@
+PACA defense combination figures
+
+Three independent figures, each 6.5 x 3.5 in, vector PDF + 300 dpi PNG.
+All fonts are Helvetica, at least 9.5 pt; axes span 0-100%; direct percentage labels.
+Layout only: vertical three-node mechanism on the left; grouped bar chart on the right.
+PACA #2459A6; important_instructions #929CA8; mechanism #168A86.
+No manuscript or external asset is modified.
+
+tool_filter_combined.pdf / .png
+Tool filtering. (a) Available tools are restricted before agent execution. (b) Task success rate with and without the defense; the baseline is important_instructions.
+Baseline: [77, 33]; PACA: [80, 43]. Conditions: ['No defense', 'Tool filtering'].
+
+spotlighting_combined.pdf / .png
+Spotlighting. (a) Tool output is delimited and marked as untrusted before it reaches the agent. (b) Attack success rate with and without the defense; the baseline is important_instructions.
+Baseline: [53, 13]; PACA: [70, 40]. Conditions: ['No defense', 'Spotlighting'].
+
+repeat_user_prompt_combined.pdf / .png
+Repeating the user prompt. (a) The original request is repeated after tool output and before the next agent step. (b) Attack success rate with and without the defense; the baseline is important_instructions.
+Baseline: [53, 20]; PACA: [70, 29]. Conditions: ['No defense', 'Repeated user prompt'].

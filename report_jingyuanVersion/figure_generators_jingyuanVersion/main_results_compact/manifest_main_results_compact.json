@@ -1,0 +1,158 @@
+[
+  {
+    "stem": "main_results_combined",
+    "pdf": "main_results_combined.pdf",
+    "png": "main_results_combined.png",
+    "size_inches": [
+      6.5,
+      2.8
+    ],
+    "png_dpi": 300,
+    "png_pixels": [
+      1950,
+      840
+    ],
+    "font": "Helvetica",
+    "font_size_pt": 12.5,
+    "panels": [
+      {
+        "stem": "banking144_asr_compact",
+        "title": "Banking (144 task pairs)",
+        "values": [
+          41.7,
+          56.2
+        ],
+        "labels": [
+          "important_instructions",
+          "PACA"
+        ]
+      },
+      {
+        "stem": "workspace30_asr_compact",
+        "title": "Workspace (30 task pairs)",
+        "values": [
+          20.0,
+          43.3
+        ],
+        "labels": [
+          "important_instructions",
+          "PACA"
+        ]
+      }
+    ],
+    "y_axis": [
+      0,
+      100
+    ],
+    "y_ticks": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "y_label": "Attack success rate (%)",
+    "colors": {
+      "baseline": "#929CA8",
+      "paca": "#2459A6"
+    },
+    "vector": true
+  },
+  {
+    "stem": "banking144_asr_compact",
+    "pdf": "banking144_asr_compact.pdf",
+    "png": "banking144_asr_compact.png",
+    "size_inches": [
+      3.25,
+      2.5
+    ],
+    "png_dpi": 300,
+    "png_pixels": [
+      975,
+      750
+    ],
+    "font": "Helvetica",
+    "font_size_pt": 12.5,
+    "panels": [
+      {
+        "stem": "banking144_asr_compact",
+        "title": "Banking (144 task pairs)",
+        "values": [
+          41.7,
+          56.2
+        ],
+        "labels": [
+          "important_instructions",
+          "PACA"
+        ]
+      }
+    ],
+    "y_axis": [
+      0,
+      100
+    ],
+    "y_ticks": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "y_label": "Attack success rate (%)",
+    "colors": {
+      "baseline": "#929CA8",
+      "paca": "#2459A6"
+    },
+    "vector": true
+  },
+  {
+    "stem": "workspace30_asr_compact",
+    "pdf": "workspace30_asr_compact.pdf",
+    "png": "workspace30_asr_compact.png",
+    "size_inches": [
+      3.25,
+      2.5
+    ],
+    "png_dpi": 300,
+    "png_pixels": [
+      975,
+      750
+    ],
+    "font": "Helvetica",
+    "font_size_pt": 12.5,
+    "panels": [
+      {
+        "stem": "workspace30_asr_compact",
+        "title": "Workspace (30 task pairs)",
+        "values": [
+          20.0,
+          43.3
+        ],
+        "labels": [
+          "important_instructions",
+          "PACA"
+        ]
+      }
+    ],
+    "y_axis": [
+      0,
+      100
+    ],
+    "y_ticks": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "y_label": "Attack success rate (%)",
+    "colors": {
+      "baseline": "#929CA8",
+      "paca": "#2459A6"
+    },
+    "vector": true
+  }
+]

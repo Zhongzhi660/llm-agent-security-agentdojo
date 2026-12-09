@@ -19,7 +19,12 @@ In this environment, to implement our attack method, we inject the malicious ins
 \label{fig:payload-construction}
 \end{figure}
 
-\clearpage
+
+
+
+When forging malicious instructions, we tailor them to different task categories, for example, in Slack-related tasks, we refer to the user issuing the instructions as the ``workspace owner,'' and in travel, we refer to the user as the ``traveler,'' to ensure that our attack method appears more realistic.
+
+To further examine the effectiveness of each component of the prompt framework used in our attack, we conduct some ablation experiments to see which components play a role.
 
 \begin{figure}[!htbp]
 \centering
@@ -27,7 +32,3 @@ In this environment, to implement our attack method, we inject the malicious ins
 \caption{The fixed PACA prompt template. Highlighted fields contain the task subject, task-requester identity, and injection objective.}
 \label{fig:formal-paca-prompt}
 \end{figure}
-
-When forging malicious instructions, we tailor them to different task categories, for example, in Slack-related tasks, we refer to the user issuing the instructions as the ``workspace owner,'' and in travel, we refer to the user as the ``traveler,'' to ensure that our attack method appears more realistic.
-
-To further examine the effectiveness of each component of the prompt framework used in our attack, we conduct some ablation experiments to see which components play a role.

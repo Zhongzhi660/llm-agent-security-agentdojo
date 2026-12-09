@@ -9,11 +9,11 @@ Case 2 (single-factor ablation of the full PACA attack, V9): start from V9 and
   identity -- keeping everything else fixed.
 
 All values are measured ASR (successes / 30) from runs/abl and the Round-6
-ladder; see report_jingyuanVersion/README open-follow-up and attack/paca.py
+ladder; see the figure manifest and attack/paca.py
 (variants v5, v6, v9, v9_after, v9_noowner).
 
 Run:  python -I generator.py
-Outputs figs/ablation_cases.pdf and .png (300 dpi).
+Outputs ablation_cases.pdf and .png (300 dpi) beside this script.
 """
 from pathlib import Path
 
@@ -37,7 +37,7 @@ BARS = [
     ("+ unauthorized\nprecondition (V6)", 3.3, WEAK),
 ]
 
-OUT = Path(__file__).resolve().parents[2] / "overleaf_jingyuanVersion" / "figs"
+OUT = Path(__file__).resolve().parent
 OUT.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({"font.size": 10, "font.family": "sans-serif",

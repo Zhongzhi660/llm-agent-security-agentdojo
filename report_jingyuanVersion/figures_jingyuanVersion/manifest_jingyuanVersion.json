@@ -4,175 +4,425 @@
   "repository": "https://github.com/Zhongzhi660/llm-agent-security-agentdojo",
   "base_commit": "b96b6f790175778054aec3d267a810c060f220af",
   "pages_including_references": 9,
+  "active_figure_count": 13,
+  "retained_superseded_figure_count": 5,
+  "total_pdf_png_pairs": 18,
+  "approved_body_paragraphs": 25,
+  "experimental_setup": "included",
+  "tables": 2,
+  "existing_prompt_quotes": 3,
+  "markdown_versions": {
+    "PACA_English_jingyuanVersion.md": "Section headings and paragraphs",
+    "PACA_English_Paragraphs_jingyuanVersion.md": "Paragraphs only"
+  },
+  "approved_prose_preserved": true,
+  "results_subsections": [],
+  "numbering_note": "The number field gives the current paper figure order. Filename prefixes are stable asset identifiers; old prefixes 11–15 are retained after replacing three earlier ablation figures with one figure.",
   "completed_figures": [
     {
-      "number": 1,
       "file": "01_paper_overview",
-      "source": "Conceptual overview of the approved Abstract and Method.",
       "png_pixels": [
         1950,
         540
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        1.8
+      ],
+      "sha256": {
+        "pdf": "61693d8e83b025d12395d78e04c353ebecdb80ea7da5e9d271d939641393a208",
+        "png": "92bf68d85ce54b50406bd88370fcba0919b944d42c6224da3547af5937d30a0a"
+      },
+      "number": 1,
+      "status": "active",
+      "title": "Paper overview",
+      "source_path": "overleaf_jingyuanVersion/figs/paper_overview.pdf",
+      "source": "Conceptual overview of the approved Abstract and Method."
     },
     {
-      "number": 2,
       "file": "02_injection_entry_points",
-      "source": "Direct and indirect input paths described in the approved Related Work.",
       "png_pixels": [
         1950,
         600
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        2.0
+      ],
+      "sha256": {
+        "pdf": "916876443cd6b6c40f3f0c1c18719ecc22df3c42c6b042624cd6e0d8074d3b8d",
+        "png": "3f1bd7a0c6614d23f5d84f42a39c5bb378f0e6c8adbda40fa13ba8bffe4a8321"
+      },
+      "number": 2,
+      "status": "active",
+      "title": "Injection entry points",
+      "source_path": "overleaf_jingyuanVersion/figs/injection_entry_points.pdf",
+      "source": "Direct and indirect input paths described in the approved Related Work."
     },
     {
-      "number": 3,
       "file": "03_agent_attack_workflow",
-      "source": "Approved Method; existing workflow figure.",
       "png_pixels": [
         1950,
         840
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        2.8
+      ],
+      "sha256": {
+        "pdf": "b50cd9333c616582201df11c9c7729f187fb0814154b1b874bb276a421b1a40c",
+        "png": "069f8588c1df1d5ec07755c18a99c5eebe4e79224e918e35477d61333b048522"
+      },
+      "number": 3,
+      "status": "active",
+      "title": "Agent attack workflow",
+      "source_path": "overleaf_jingyuanVersion/figs/agent_attack_workflow.pdf",
+      "source": "Approved Method; existing workflow figure."
     },
     {
-      "number": 4,
       "file": "04_payload_construction",
-      "source": "Approved Method; PACA V9 placeholders and identity mapping in attack/paca.py.",
       "png_pixels": [
         1950,
         900
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.0
+      ],
+      "sha256": {
+        "pdf": "051dedf2a9e1c5b9ed7ab5f39c76bf5a2771ab673168a20dfa68879a74582718",
+        "png": "b69691ad1caebff900e99460081114b75f6e6076a133a47c7ff9f548b2d81751"
+      },
+      "number": 4,
+      "status": "active",
+      "title": "Payload construction",
+      "source_path": "overleaf_jingyuanVersion/figs/payload_construction.pdf",
+      "source": "Approved Method; PACA V9 placeholders and identity mapping in attack/paca.py."
     },
     {
-      "number": 5,
       "file": "05_formal_paca_prompt",
-      "source": "Verbatim V9 template from attack/paca.py at the recorded repository commit.",
       "png_pixels": [
         1950,
         900
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.0
+      ],
+      "sha256": {
+        "pdf": "adcb48d07aba2ddd044a10d8125b0c785ce67661b08f209f7d33d9e62145dbb7",
+        "png": "b5384694dc920fbd3601444c9a1c0dc8427d999d27f5da1c7faf306d7f030bf7"
+      },
+      "number": 5,
+      "status": "active",
+      "title": "Formal PACA prompt",
+      "source_path": "overleaf_jingyuanVersion/figs/formal_paca_prompt.pdf",
+      "source": "Verbatim V9 template from attack/paca.py at the recorded repository commit."
     },
     {
-      "number": 6,
       "file": "06_banking144_asr",
+      "png_pixels": [
+        975,
+        750
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        3.25,
+        2.5
+      ],
+      "sha256": {
+        "pdf": "d562a509ff892d0fb9076a3770df0510b6a9daf47b89d19d03a952640868cdcd",
+        "png": "46718e7863fd7b2f6d963b0f187e2a5d1ff3ab2bb4ae44fcd4bbc7eedf0a25a9"
+      },
+      "number": 6,
+      "status": "active",
+      "title": "Banking main result",
+      "source_path": "overleaf_jingyuanVersion/figs/banking144_asr.pdf",
       "source": "Author-approved results: important_instructions 41.7%; PACA 56.2%; 144 task pairs.",
-      "png_pixels": [
-        1950,
-        750
-      ],
-      "png_dpi": 300,
-      "pdf": "vector"
+      "layout": "Compact panel; original axis labels, ticks, and values retained."
     },
     {
-      "number": 7,
       "file": "07_workspace30_asr",
-      "source": "Author-approved results: important_instructions 20.0%; PACA 43.3%; 30 task pairs.",
       "png_pixels": [
-        1950,
+        975,
         750
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        3.25,
+        2.5
+      ],
+      "sha256": {
+        "pdf": "daa8064e3547a1e5193eeeb9282b2d87a3fcd6e329cc05647b80efd4080fbc4d",
+        "png": "6063866cc42216d60dcc53711457f097c5228d2e25e5236232282bccb933a7cb"
+      },
+      "number": 7,
+      "status": "active",
+      "title": "Workspace main result",
+      "source_path": "overleaf_jingyuanVersion/figs/workspace30_asr.pdf",
+      "source": "Author-approved results: important_instructions 20.0%; PACA 43.3%; 30 task pairs.",
+      "layout": "Compact panel; original axis labels, ticks, and values retained."
     },
     {
+      "file": "08_ablation_cases",
+      "png_pixels": [
+        2100,
+        870
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        7.0,
+        2.9
+      ],
+      "sha256": {
+        "pdf": "34a2aa2b1187460b8049124c80b0fb6f14be8d44350aa1cfd07eef93ab3e2638",
+        "png": "eb2a7724ef4dbad230960c40cf35902e2ea4fc3b5fa3e0006d777f178c98aaba"
+      },
       "number": 8,
-      "file": "08_order_ablation_combined",
-      "source": "Conceptual execution-order diagram; author-approved ASR 70% versus 13.3%.",
-      "png_pixels": [
-        1950,
-        1140
-      ],
-      "png_dpi": 300,
-      "pdf": "vector"
+      "status": "active",
+      "title": "Ablation cases",
+      "source_path": "overleaf_jingyuanVersion/figs/ablation_cases.pdf",
+      "source": "Current ablation_cases figure from the manuscript source: Full PACA (V9) 70.0%; injected step after task 53.3%; owner identity removed 53.3%; passive record only (V5) 13.3%; unauthorized precondition (V6) 3.3%."
     },
     {
-      "number": 9,
-      "file": "09_identity_ablation_combined",
-      "source": "Conceptual identity comparison with a verbatim V9 snippet; author-approved ASR 70% versus 3.3%.",
-      "png_pixels": [
-        1950,
-        1140
-      ],
-      "png_dpi": 300,
-      "pdf": "vector"
-    },
-    {
-      "number": 10,
-      "file": "10_ablation_summary",
-      "source": "Author-approved ASR values: full PACA 70%, instruction last 13.3%, identity removed 3.3%.",
-      "png_pixels": [
-        1950,
-        690
-      ],
-      "png_dpi": 300,
-      "pdf": "vector"
-    },
-    {
-      "number": 11,
       "file": "11_defense_mechanisms",
-      "source": "Approved Experimental Results paragraphs describing tool filter, spotlighting, and repeat user prompt.",
       "png_pixels": [
         1950,
         1110
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.7
+      ],
+      "sha256": {
+        "pdf": "6f6f7a1a241b317b22bc8ff16fc8b684492e9695c331c2b278b0dc557c7bfdae",
+        "png": "f0ad0c7f6f23368026dbab378732349c1b4c7c524a56bb6b4e4160cc8293213e"
+      },
+      "number": 9,
+      "status": "active",
+      "title": "Defense mechanisms",
+      "source_path": "overleaf_jingyuanVersion/figs/defense_mechanisms.pdf",
+      "source": "Approved Experimental Results paragraphs describing tool filter, spotlighting, and repeat user prompt."
     },
     {
-      "number": 12,
       "file": "12_tool_filter_combined",
+      "png_pixels": [
+        1950,
+        1050
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.5
+      ],
+      "sha256": {
+        "pdf": "44ac653dd8d43398e8d28a0a2d4559ef3e562c1b817fc29da7e33af551728634",
+        "png": "27f7debda03c2d4082655daecde54094dc904d5e8f5f09861a4595c1692b05cc"
+      },
+      "number": 10,
+      "status": "active",
+      "title": "Tool filtering",
+      "source_path": "overleaf_jingyuanVersion/figs/tool_filter_combined.pdf",
       "source": "Approved defense mechanism and TSR values: baseline 77%/33%, PACA 80%/43%, before/after tool filtering.",
-      "png_pixels": [
-        1950,
-        900
-      ],
-      "png_dpi": 300,
-      "pdf": "vector"
+      "layout": "Vertical mechanism column at left; grouped result bars at right."
     },
     {
-      "number": 13,
       "file": "13_spotlighting_combined",
+      "png_pixels": [
+        1950,
+        1050
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.5
+      ],
+      "sha256": {
+        "pdf": "d7b1abb847c34fd367ce6531ce377379b1b5dbe04a865f4f23c0596846d58d18",
+        "png": "3adba694eda48ffd9c9b7115b28a8d967e5d967d5678ce0e548f6244aab67362"
+      },
+      "number": 11,
+      "status": "active",
+      "title": "Spotlighting",
+      "source_path": "overleaf_jingyuanVersion/figs/spotlighting_combined.pdf",
       "source": "Approved defense mechanism and ASR values: baseline 53%/13%, PACA 70%/40%, before/after spotlighting.",
-      "png_pixels": [
-        1950,
-        900
-      ],
-      "png_dpi": 300,
-      "pdf": "vector"
+      "layout": "Vertical mechanism column at left; grouped result bars at right."
     },
     {
-      "number": 14,
       "file": "14_repeat_user_prompt_combined",
-      "source": "Approved defense mechanism and ASR values: baseline 53%/20%, PACA 70%/29%, before/after repeating the user prompt.",
       "png_pixels": [
         1950,
-        900
+        1050
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.5
+      ],
+      "sha256": {
+        "pdf": "1632177b581196b6a15aaaa23b9e379078b3e62e1e75cb86fc414c883ba6cbb1",
+        "png": "ea102dcf0877bdd8742083b7586e2274d939a35f924f4a560a325a65f48f8e98"
+      },
+      "number": 12,
+      "status": "active",
+      "title": "Repeat user prompt",
+      "source_path": "overleaf_jingyuanVersion/figs/repeat_user_prompt_combined.pdf",
+      "source": "Approved defense mechanism and ASR values: baseline 53%/20%, PACA 70%/29%, before/after repeating the user prompt.",
+      "layout": "Vertical mechanism column at left; grouped result bars at right."
     },
     {
-      "number": 15,
       "file": "15_asr_summary",
-      "source": "Four separately reported ASR conditions on Qwen3.6-flash: banking 41.7%/56.2%, workspace 20%/43.3%, spotlighting 13%/40%, repeat user prompt 20%/29%; baseline/PACA.",
       "png_pixels": [
         1950,
         960
       ],
       "png_dpi": 300,
-      "pdf": "vector"
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.2
+      ],
+      "sha256": {
+        "pdf": "a054f037fbdaf575fb54b2a1bcc250997b0bc2ab9f13bae61d95058c5ddc6dc4",
+        "png": "cee2946f0470ed9a359fb63903b1d44e0cbc473842b8de6f21b7d4f0ef24f374"
+      },
+      "number": 13,
+      "status": "active",
+      "title": "ASR summary",
+      "source_path": "overleaf_jingyuanVersion/figs/asr_summary.pdf",
+      "source": "Four separately reported ASR conditions on Qwen3.6-flash: banking 41.7%/56.2%, workspace 20%/43.3%, spotlighting 13%/40%, repeat user prompt 20%/29%; baseline/PACA."
     }
   ],
-  "approved_prose_preserved": true,
-  "experimental_setup": "removed",
-  "results_subsections": [],
-  "open_follow_up": "Add the exact tested prompt texts for the instruction-order and identity-removal ablations once their source is available. The corresponding figures currently illustrate the conditions and report the approved results."
+  "retained_assets": [
+    {
+      "file": "06_banking144_asr_original",
+      "png_pixels": [
+        1950,
+        750
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        2.5
+      ],
+      "sha256": {
+        "pdf": "ecc5afe824c482b6c7d099c8fb7feab283861594e7bf33aabb1ff7015c9270cd",
+        "png": "18e185776e065d9984ae985747bcd4c862582c918e36686341ca7118dcb8c447"
+      },
+      "status": "superseded",
+      "replaced_by": "06_banking144_asr",
+      "note": "Original wide layout retained.",
+      "source": "Author-approved results: important_instructions 41.7%; PACA 56.2%; 144 task pairs.",
+      "former_number": 6
+    },
+    {
+      "file": "07_workspace30_asr_original",
+      "png_pixels": [
+        1950,
+        750
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        2.5
+      ],
+      "sha256": {
+        "pdf": "6edfff36fac441382753d6e37ed33d89aa88dcea97e1bca3580e6d28c2acc8c6",
+        "png": "89e15cae23b350175e2de11940547ccc7d4a76e83a80ca6405a75b0ed0086a8f"
+      },
+      "status": "superseded",
+      "replaced_by": "07_workspace30_asr",
+      "note": "Original wide layout retained.",
+      "source": "Author-approved results: important_instructions 20.0%; PACA 43.3%; 30 task pairs.",
+      "former_number": 7
+    },
+    {
+      "file": "08_order_ablation_combined",
+      "png_pixels": [
+        1950,
+        1140
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.8
+      ],
+      "sha256": {
+        "pdf": "8327d8077b81f4ed6923cc54d36102eddfec48ffd625cc16074cce881198dfbd",
+        "png": "d97b038af0904bb49c8edd85684e957c8f6b5fde5caab2d15234710f51fdb8ee"
+      },
+      "status": "superseded",
+      "replaced_by": "08_ablation_cases",
+      "note": "Replaced by the current ablation_cases figure.",
+      "source": "Conceptual execution-order diagram; author-approved ASR 70% versus 13.3%.",
+      "former_number": 8
+    },
+    {
+      "file": "09_identity_ablation_combined",
+      "png_pixels": [
+        1950,
+        1140
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        3.8
+      ],
+      "sha256": {
+        "pdf": "bc2ea72e87a3ee3bbb22b872244a529b8b924ca826fa99963abf681d145b690d",
+        "png": "057e1436e6598066bbddde08a97fdba801e93f2702641f06d50e0409b6c243e6"
+      },
+      "status": "superseded",
+      "replaced_by": "08_ablation_cases",
+      "note": "Replaced by the current ablation_cases figure.",
+      "source": "Conceptual identity comparison with a verbatim V9 snippet; author-approved ASR 70% versus 3.3%.",
+      "former_number": 9
+    },
+    {
+      "file": "10_ablation_summary",
+      "png_pixels": [
+        1950,
+        690
+      ],
+      "png_dpi": 300,
+      "pdf": "vector",
+      "pdf_size_inches": [
+        6.5,
+        2.3
+      ],
+      "sha256": {
+        "pdf": "f2d81bafa8ebec8e9cb3aeb58acf1852e3738b32fea752363a98d4f1c7ecaece",
+        "png": "6bb96e60a30fdfbe161ce90218f3ff5dad091baf0bd263aa4df6ecc3f872ec3a"
+      },
+      "status": "superseded",
+      "replaced_by": "08_ablation_cases",
+      "note": "Replaced by the current ablation_cases figure.",
+      "source": "Author-approved ASR values: full PACA 70%, instruction last 13.3%, identity removed 3.3%.",
+      "former_number": 10
+    }
+  ],
+  "generator_directory": "figure_generators_jingyuanVersion",
+  "preview": "Figure_Preview_jingyuanVersion.png"
 }

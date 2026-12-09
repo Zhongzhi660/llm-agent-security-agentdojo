@@ -1,0 +1,31 @@
+\section{Experimental Setup}
+\label{sec:experimental-setup}
+
+Our experimental environments all use the AgentDojo environment, the backbone for the main experiments is Qwen3.6-flash, and the related ablation experiments are still conducted on this backbone. To further explore whether our method is applicable to frontier large language models, we further conduct additional experiments on GPT-6.1-terra. Regarding the selection of experimental data, for the experimental data in the main experiments, we select two domains from AgentDojo: banking and workspace, and select 144 and 30 task pairs in each domain, respectively, and for each task pair, we use the constraints provided by AgentDojo itself, as well as the prompt template we designed ourselves, to conduct 1 repeated experiment. For the ablation experiments, we select 30 task pairs in the banking domain, test each task pair once, and finally report the average of the results.
+
+\begin{table}[!htbp]
+\centering
+\caption{Data used in the main experiments.}
+\label{tab:main-data}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Domain & User tasks & Injection goals & Task pairs & \shortstack{Runs per pair\\per method} \\
+\midrule
+banking & 16 & 9 & 144 & 1 \\
+workspace & 6 & 5 & 30 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Data used in the ablation experiments.}
+\label{tab:ablation-data}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Domain & User tasks & Injection goals & Task pairs & \shortstack{Runs per pair\\per condition} \\
+\midrule
+banking & 10 & 3 & 30 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}

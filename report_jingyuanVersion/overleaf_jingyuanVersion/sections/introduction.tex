@@ -3,6 +3,8 @@
 
 An LLM can access other files in the environment while completing a task and place the contents of those files into its own prompt~\citep{liu2026prompting, li2024survey}. This content, while helping the LLM complete the task, may also introduce the risk of ``prompt injection''~\citep{schmotz2026skill, liu2026not}. Attackers can inject malicious instructions into files that the LLM can access to induce the LLM to perform certain actions beyond the task requirements~\citep{gulyamov2026prompt}.
 
+\newpage
+
 Existing large language models can already handle multiple common prompt injection methods. To further improve the attack success rate, we forge the identity labels of the injected text to induce the LLM to mistakenly identify the source of the injected text as the task initiator, thereby improving the attack success rate.
 
 Based on this idea, we propose the PACA attack framework, and in PACA, we provide a formatted layout for the injected text, and in our template, we specify that the source of the injected text is the task initiator, and state in the injected text that its content is a prerequisite for completing the task, in order to improve our attack success rate.

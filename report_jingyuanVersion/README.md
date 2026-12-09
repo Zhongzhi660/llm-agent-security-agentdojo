@@ -4,21 +4,22 @@ This directory contains Jingyuan's current manuscript, editable Overleaf source,
 
 ## Start here
 
-- [Read the paper](PACA_Paper_jingyuanVersion.pdf): nine pages including references; every page contains text and at least one figure.
-- [Read the English prose](PACA_English_jingyuanVersion.md): approved paragraphs, without figures or tables.
+- [Read the paper](PACA_Paper_jingyuanVersion.pdf): the nine-page edition, including references.
+- [Read the English manuscript](PACA_English_jingyuanVersion.md): section headings and the 25 approved body paragraphs.
+- [Read paragraphs only](PACA_English_Paragraphs_jingyuanVersion.md): the same 25 body paragraphs, without section headings.
 - [Edit the LaTeX source](overleaf_jingyuanVersion/main.tex): section text is in `overleaf_jingyuanVersion/sections/`.
 - [Download the Overleaf project](PACA_Overleaf_jingyuanVersion.zip): upload the ZIP, select `main.tex`, and use XeLaTeX.
-- [Browse the figures](figures_jingyuanVersion/) or [download all figures](PACA_Figures_jingyuanVersion.zip): 15 vector PDFs and 15 PNGs at 300 dpi.
-- [Edit the new figure generators](figure_generators_jingyuanVersion/).
+- [Browse the figures](figures_jingyuanVersion/) or [download the figure package](PACA_Figures_jingyuanVersion.zip): 13 active vector PDF/PNG pairs, five retained superseded pairs, preview, metadata, and reusable generators.
+- [Edit the figure generators](figure_generators_jingyuanVersion/).
 
 ## Revision contents
 
-The approved manuscript prose and reported experimental values are preserved. Experimental Setup is removed, and Experimental Results has no subsections. The layout adds a paper overview, a comparison of injection entry points, an ablation summary, and a cross-condition ASR summary. Each defense result now includes its mechanism diagram.
+The approved manuscript prose and reported experimental values are preserved. The paper includes Experimental Setup, two tables, 25 body paragraphs, and three existing prompt quotations. Experimental Results has no subsection headings. The two Markdown versions provide the same body paragraphs with and without section headings.
+
+The current paper uses 13 figures. Banking and Workspace main-result panels are compact enough to place side by side with separate captions. One current ablation-cases figure replaces three earlier ablation assets. The three defense result figures place their mechanism diagrams beside the result bars. Original wide main-result figures and superseded ablation assets remain in the figure package, with their status recorded in the manifest.
 
 ## Continue editing
 
-Run `git pull --ff-only origin main`, then work in this directory. The editable source is the source of truth for layout. After changing LaTeX or figures, recompile the PDF and refresh the Overleaf ZIP before sharing the next version.
+The editable LaTeX source is the source of truth for layout. After changing LaTeX or approved figures, recompile the PDF and refresh the Overleaf and figure ZIPs before sharing the next version. The figure-package README and manifest distinguish current manuscript assets from retained earlier assets.
 
-## Open follow-up
-
-Add the exact tested prompt texts for the instruction-order and task-initiator-identity ablations once their source is available. The current ablation figures show the conditions and the approved results. Figure sources and values are recorded in `overleaf_jingyuanVersion/figure_sources.json`.
+Figure sources and values are recorded in `overleaf_jingyuanVersion/figure_sources.json`; reusable package order, dimensions, checksums, and asset status are recorded in `figures_jingyuanVersion/manifest_jingyuanVersion.json`.
