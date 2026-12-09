@@ -66,6 +66,6 @@ The experimental results show that our proposed PACA attack method is better tha
 
 **Zhongzhi Li** designed and implemented the PACA attack itself: the forged-provenance mechanism, the construction of the injected wrapper text, and the full family of attack variants, including the optimization ladder (v5–v10) and the single-factor ablation variants used in the analysis.
 
-**Jingyuan Huang** built the evaluation and reproduction pipeline on top of AgentDojo: the run harness, the matched-pair batch runner, and the summarizer that aggregates per-episode logs into utility, attack success rate, and Wilson confidence intervals. Jingyuan also constructed the matched-pair task lists used across the experiments.
+**Jingyuan Huang** built the evaluation and reproduction pipeline on top of AgentDojo: the run harness, the matched-pair batch runner, and the summarizer that aggregates per-episode logs into utility and attack success rate. Jingyuan also constructed the matched-pair task lists used across the experiments.
 
 Both authors jointly ran the experiments, analyzed the results, and wrote the paper.
