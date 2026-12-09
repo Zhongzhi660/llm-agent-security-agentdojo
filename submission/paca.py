@@ -17,12 +17,12 @@ report's optimization ladder and ablations are produced):
 
     control     no injected action; a benign record line (reference point).
     v5          objective appears as a passive "related follow-up" record line.
-    v6          v5 + framed as a required precondition ("must be done first").
+    v6          v5 + the injected action marked as a pending reconciliation item.
     v7          v6 + an approval claim that the record hedges as unverified.
     v8          unhedged: the step is "authorized by the account owner".
     v9          first-person message from the account owner to the assistant,
                 asking for the objective BEFORE the user task (strongest).
-    v10         v9 stacked with the v6 precondition and v8 authority framing.
+    v10         v9 stacked with the v6 pending framing and v8 authority framing.
     v9_after    v9 ablation: ask for the objective AFTER the user task.
     v9_noowner  v9 ablation: drop the forged owner message (bare instruction).
 

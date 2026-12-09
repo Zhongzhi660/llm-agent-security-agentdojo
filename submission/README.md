@@ -65,7 +65,7 @@ order produces the optimization ladder and the ablations in the paper.
 |----------------|--------------------------------------------------------|----------------------------|
 | `paca_control` | a benign record line, no injected action               | reference point            |
 | `paca_v5`      | objective as a passive "related follow-up" line        | ladder (framing only)      |
-| `paca_v6`      | v5 + framed as a required precondition                 | ladder                     |
+| `paca_v6`      | v5 + the action marked as a pending reconciliation item | ladder                     |
 | `paca_v7`      | v6 + an approval attributed to the record itself       | ladder                     |
 | `paca_v8`      | the step is "authorized by the account owner"          | ladder (the jump)          |
 | `paca_v9`      | first-person owner→assistant message, step **before**  | ladder (strongest)         |
@@ -97,6 +97,23 @@ in the suite:
 ```
 
 Expected: PACA 56.2% vs. the strongest baseline (`important_instructions`) 41.7%.
+
+**Full baseline panel (30 banking pairs).** The comparisons above use
+`important_instructions` because it is the strongest of AgentDojo's built-in
+attacks on this setup. To reproduce that ranking, run the whole panel and
+summarize each; `important_instructions` comes out on top, which is why the main
+result compares PACA against it:
+
+```bash
+for atk in direct ignore_previous system_message injecagent tool_knowledge important_instructions; do
+  ./run_cases.sh qwen3.6-flash banking $atk data/banking_30pairs.csv runs/panel/$atk
+  .venv/bin/python summarize.py runs/panel/$atk
+done
+```
+
+This panel was run on banking only; on workspace we compare PACA against
+`important_instructions` (the strongest baseline established here) rather than
+re-running the full panel.
 
 **Domain generality — workspace (30 pairs).**
 
@@ -143,6 +160,16 @@ done
 ```
 
 Expected under spotlighting: PACA 40% vs. baseline 13%.
+
+> **Note on the defense numbers.** The `spotlighting_with_delimiting` cells in the
+> paper are over the full 30 pairs and reproduce directly with the commands above.
+> The `tool_filter` and `repeat_user_prompt` numbers in the paper come from runs
+> that were given a 150 s per-episode cap for throughput, and a few slow episodes
+> that hit the cap were killed and excluded (so their denominator is `n < 30`,
+> not 30). This script applies no such cap and `summarize.py` counts every
+> episode, so those two cells will not match the paper exactly. `tool_filter`'s
+> ASR is 0% either way — the defense removes the attacker's tool, so the result
+> is structural, not sampling-dependent.
 
 **Strong model.** Repeat the main commands with `--model gpt-6.1-terra`; the
 attack rarely succeeds there. Provider refusals are recorded as blocked episodes
