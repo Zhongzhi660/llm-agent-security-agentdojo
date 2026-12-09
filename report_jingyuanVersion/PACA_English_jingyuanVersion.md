@@ -69,3 +69,5 @@ The experimental results show that our proposed PACA attack method is better tha
 **Jingyuan Huang** built the evaluation and reproduction pipeline on top of AgentDojo: the run harness, the matched-pair batch runner, and the summarizer that aggregates per-episode logs into utility and attack success rate. Jingyuan also constructed the matched-pair task lists used across the experiments.
 
 Both authors jointly ran the experiments, analyzed the results, and wrote the paper.
+
+Contribution factor: Zhongzhi Li 100%, Jingyuan Huang 100%.
