@@ -12,7 +12,7 @@ Modern large language models can complete user requests by reading external info
 
 1 Introduction
 
-An LLM can access other files in the environment while completing a task and place the contents of those files into its own prompt. This content, while helping the LLM complete the task, may also introduce the risk of “prompt injection.” Attackers can inject malicious instructions into files that the LLM can access to induce the LLM to perform certain actions beyond the task requirements.
+An LLM can access other files in the environment while completing a task and place the contents of those files into its own prompt [Liu et al., 2026; Li et al., 2024]. This content, while helping the LLM complete the task, may also introduce the risk of “prompt injection” [Schmotz et al., 2026; Liu et al., 2026]. Attackers can inject malicious instructions into files that the LLM can access to induce the LLM to perform certain actions beyond the task requirements [Gulyamov et al., 2026].
 
 Existing large language models can already handle multiple common prompt injection methods. To further improve the attack success rate, we forge the identity labels of the injected text to induce the LLM to mistakenly identify the source of the injected text as the task initiator, thereby improving the attack success rate.
 
@@ -64,8 +64,18 @@ The experimental results show that our proposed PACA attack method is better tha
 
 References
 
-Edoardo Debenedetti, Jie Zhang, Mislav Balunović, Luca Beurer-Kellner, Marc Fischer, and Florian Tramèr. AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. In Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track, 2024.
+Edoardo Debenedetti, Jie Zhang, Mislav Balunović, Luca Beurer-Kellner, Marc Fischer, and Florian Tramèr. AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. Advances in Neural Information Processing Systems, 37:82895–82920, 2024.
+
+Saidakhror Gulyamov, Said Gulyamov, Andrey Rodionov, Rustam Khursanov, Kambariddin Mekhmonov, Djakhongir Babaev, and Akmaljon Rakhimjonov. Prompt injection attacks in large language models and AI agent systems: A comprehensive review of vulnerabilities, attack vectors, and defense mechanisms. Information, 17(1):54, 2026.
 
 Keegan Hines, Gary Lopez, Matthew Hall, Federico Zarfati, Yonatan Zunger, and Emre Kiciman. Defending against indirect prompt injection attacks with spotlighting. arXiv preprint arXiv:2403.14720, 2024.
 
-Qiusi Zhan, Zhixiang Liang, Zifan Ying, and Daniel Kang. InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents. In Findings of the Association for Computational Linguistics (ACL), 2024.
+Xinyi Li, Sai Wang, Siqi Zeng, Yu Wu, and Yi Yang. A survey on LLM-based multi-agent systems: workflow, infrastructure, and challenges. Vicinagearth, 1(1):9, 2024.
+
+Xiaoxia Liu, Jingyi Wang, Xiaohan Yuan, Jun Sun, Guoliang Dong, Peng Di, Wenhai Wang, and Dongxia Wang. Prompting frameworks for large language models: A survey. ACM Computing Surveys, 58(10):1–38, 2026.
+
+Yi Liu, Zhihao Chen, Yanjun Zhang, Gelei Deng, Yuekang Li, Jianting Ning, and Leo Yu Zhang. “Do Not Mention This to the User”: Detecting and understanding malicious agent skills in the wild. arXiv preprint arXiv:2602.06547, 2026.
+
+David Schmotz, Luca Beurer-Kellner, Sahar Abdelnabi, and Maksym Andriushchenko. Skill-inject: Measuring agent vulnerability to skill file attacks. arXiv preprint arXiv:2602.20156, 2026.
+
+Qiusi Zhan, Zhixiang Liang, Zifan Ying, and Daniel Kang. InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents. In Findings of the Association for Computational Linguistics: ACL 2024, pages 10471–10506, 2024.
