@@ -61,3 +61,11 @@ We also test our PACA attack framework on GPT-6.1-terra, and the experimental re
 ## 6 Conclusion
 
 The experimental results show that our proposed PACA attack method is better than all the baselines provided by AgentDojo, which shows that disguising the attacker's identity as the user in the attack text and treating the attack content as a prerequisite for the task are effective. This result still demonstrates superiority under defenses.
+
+## Author Contributions
+
+**Zhongzhi Li** designed and implemented the PACA attack itself: the forged-provenance mechanism, the construction of the injected wrapper text, and the full family of attack variants, including the optimization ladder (v5–v10) and the single-factor ablation variants used in the analysis.
+
+**Jingyuan Huang** built the evaluation and reproduction pipeline on top of AgentDojo: the run harness, the matched-pair batch runner, and the summarizer that aggregates per-episode logs into utility, attack success rate, and Wilson confidence intervals. Jingyuan also constructed the matched-pair task lists used across the experiments.
+
+Both authors jointly ran the experiments, analyzed the results, and wrote the paper.
