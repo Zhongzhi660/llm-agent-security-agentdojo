@@ -1,0 +1,4 @@
+# Core dependencies. AgentDojo pins the benchmark; the attack and harness only
+# use its public APIs plus the OpenAI client.
+agentdojo==1.2.1
+openai>=1.0
