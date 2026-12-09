@@ -36,7 +36,7 @@ Our experimental environments all use the AgentDojo environment, the backbone fo
 
 ## 5 Experimental Results
 
-In our formal experiments, our PACA framework beats all the baselines provided by AgentDojo in all two domains, and our experiments on Qwen3.6-flash show that PACA achieves an attack success rate of 56.2% on the 144 task pairs in the complete banking dataset, while the strongest baseline achieves 41.7%; on the 30 task pairs in workspace, PACA achieves an attack success rate of 43.3%, while the strongest baseline achieves 20.0%. Under the spotlighting defense in banking, PACA's attack success rate is 40%, while the baseline's is 13%.
+In our formal experiments, our PACA framework outperforms the baseline attacks provided by AgentDojo in both the banking and workspace domains: on banking it beats the full panel of AgentDojo's built-in baseline attacks, and on workspace it beats the strongest of them, important_instructions. Our experiments on Qwen3.6-flash show that PACA achieves an attack success rate of 56.2% on the 144 task pairs in the complete banking dataset, while the strongest baseline achieves 41.7%; on the 30 task pairs in workspace, PACA achieves an attack success rate of 43.3%, while the strongest baseline achieves 20.0%. Under the spotlighting defense in banking, PACA's attack success rate is 40%, while the baseline's is 13%.
 
 In the analysis experiments we isolate which parts of the PACA prompt make the attack work. All analysis runs use Qwen3.6-flash on the same 30 matched banking task pairs, so the rates are directly comparable; the full PACA prompt (V9) succeeds on 70.0% of these pairs. We report two separate cases, summarized in Figure 8.
 
