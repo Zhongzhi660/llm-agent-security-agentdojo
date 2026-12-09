@@ -74,5 +74,5 @@ python scripts/expc_provenance_position.py --pairs 20 --repeat 2 && python scrip
 cd report && pdflatex main && bibtex main && pdflatex main && pdflatex main   # -> main.pdf (6 pp, room to 9)
 node slides/build_deck.js                                                     # -> slides/faca_presentation.pptx
 ```
-Report prose is a draft: the team rewrites the narrative sections in its own voice (Turnitin) and fills
+Report prose is a draft: the team rewrites the narrative sections in its own voice and fills
 the author block / per-member contributions; tables, figures, captions and numbers are factual.

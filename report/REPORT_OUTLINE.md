@@ -1,8 +1,8 @@
 # Final Report Framework — Why Indirect Prompt Injection Fails on Current Tool Agents, and What That Tells Us About the Boundary They Hold
 
 NeurIPS template, **9 content pages max** (references + appendix excluded). Prose is written by the
-team (Turnitin AI check: keep AI-generated text < 60% — this file gives structure, bullets, tables and
-figure refs, **not** finished paragraphs). Page budget in each heading sums to ~9.0.
+team; this file gives structure, bullets, tables and figure refs, **not** finished paragraphs.
+Page budget in each heading sums to ~9.0.
 
 > **One-line thesis.** On current models, published single-shot injections *and* our own context-aware
 > attack (PACA) both reach ~0% ASR; through a controlled diagnosis we show this is not a scoring artifact

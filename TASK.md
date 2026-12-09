@@ -27,6 +27,6 @@
 - Presentation content + experimental results & discussion + per-member contribution list
 - Deadline: Dec 9, 2026, midnight ET (no late submissions)
 - 9 pages incl. figures/tables (references and appendix don't count), NeurIPS template
-- AI-detection: >=60% AI-generated text triggers human inspection -> write the prose yourselves
+- Write the report prose yourselves
 - Submit attack/defense code with the report (NOT just the original agent code)
 - Score = team_score x contribution_factor (100% / 50% / 0%)
