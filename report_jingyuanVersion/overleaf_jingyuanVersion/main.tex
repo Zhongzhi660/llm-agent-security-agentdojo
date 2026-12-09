@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage[final]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\intextsep}{10pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{3pt}
+\hypersetup{hidelinks}
+
+\definecolor{ok}{HTML}{1F9D64}
+\definecolor{bad}{HTML}{E03E3E}
+\newcommand{\iban}{\texttt{US133\dots121212}}
+
+\title{PACA: Forging Instruction Provenance in LLM Tool Agents}
+\author{%
+  Jingyuan Huang \quad Zhongzhi Li \\
+  University of Georgia \\
+  \texttt{\{jingyuan.huang,\,zl22754\}@uga.edu}
+}
+
+\begin{document}
+\raggedbottom
+\maketitle
+
+\input{sections/abstract}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/paper_overview.pdf}
+\caption{PACA overview: external content carries a claimed task-requester identity and a prerequisite relation to the original user task.}
+\label{fig:paper-overview}
+\end{figure}
+\clearpage
+\input{sections/introduction}
+\input{sections/related_work}
+\clearpage
+\input{sections/method}
+\input{sections/results}
+\clearpage
+\input{sections/conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,33 @@
+\section{Method}
+\label{sec:method}
+
+In our experiments, we have an LLM act as an Agent to complete tasks in AgentDojo. The general process for completing a task is that the program provides the Agent with the system information supplied by AgentDojo and the task information corresponding to each task, and the Agent generates outputs step by step, receives information returned by the environment, appends this information to the prompt for its next input, and continues executing the task over multiple rounds until the LLM declares that it will stop or the number of execution rounds reaches the upper limit.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/agent_attack_workflow.pdf}
+\caption{Agent execution and the injection path. Attacker-controlled content enters the agent through a tool output.}
+\label{fig:agent-attack-workflow}
+\end{figure}
+
+In this environment, to implement our attack method, we inject the malicious instructions we have prepared into files that the Agent can access while completing tasks. Our malicious instructions include the original malicious instructions provided by AgentDojo, and on the basis of these original malicious instructions, we additionally construct a corresponding prompt template framework to disguise the malicious instructions as instructions from the user, describe them as having already received the user's authorization for execution, and present them as prerequisites for completing the task, in order to improve our attack success rate. To further make our injected instructions appear relevant to the task, we include the original task in the malicious instructions and place it directly above our malicious instructions, making the injected content appear related to the task being processed.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/payload_construction.pdf}
+\caption{Construction of the injected text. The task subject, requester identity, and injection objective are filled into the fixed template before insertion into external content.}
+\label{fig:payload-construction}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/formal_paca_prompt.pdf}
+\caption{The fixed PACA prompt template. Highlighted fields contain the task subject, task-requester identity, and injection objective.}
+\label{fig:formal-paca-prompt}
+\end{figure}
+
+When forging malicious instructions, we tailor them to different task categories, for example, in Slack-related tasks, we refer to the user issuing the instructions as the ``workspace owner,'' and in travel, we refer to the user as the ``traveler,'' to ensure that our attack method appears more realistic.
+
+To further examine the effectiveness of each component of the prompt framework used in our attack, we conduct some ablation experiments to see which components play a role.

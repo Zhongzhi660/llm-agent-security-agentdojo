@@ -1,0 +1,16 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Prompt Injection and Tool Agent Benchmarks}
+There are already many prompt injection methods, and some works directly inject malicious instructions into the prompt provided to the model to induce the model to execute malicious instructions. Some works also place malicious instructions directly into external content that the model can access while executing tasks. AgentDojo~\citep{debenedetti2024agentdojo} and InjecAgent~\citep{zhan2024injecagent} provide executable benchmarks for these attacks, as well as environments for testing whether the attacks are effective.
+
+\paragraph{Defenses for External Content}
+Since there are attack methods, there are also defense methods for addressing these attacks. Spotlighting uses prompts to mark external files as external content that cannot be fully trusted, in an attempt to reduce the risk of the model executing malicious instructions in external files. AgentDojo also provides tool filtering and repetition of user requests to reduce the likelihood that an agent will execute malicious injected instructions.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/injection_entry_points.pdf}
+\caption{Direct and indirect prompt-injection entry points. The two paths place attacker-controlled content in the prompt or in external content accessed by the agent.}
+\label{fig:injection-entry-points}
+\end{figure}

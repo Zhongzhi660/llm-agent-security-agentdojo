@@ -1,0 +1,85 @@
+\section{Experimental Results}
+\label{sec:results}
+
+In our formal experiments, our PACA framework beats all the baselines provided by AgentDojo in all three domains, and our experiments on Qwen3.6-flash show that PACA achieves an attack success rate of 56.2\% on the 144 task pairs in the complete banking dataset, while the strongest baseline achieves 41.7\%; on the 30 task pairs in workspace, PACA achieves an attack success rate of 43.3\%, while the strongest baseline achieves 20.0\%. Under the spotlighting defense in banking, PACA's attack success rate is 40\%, while the baseline's is 13\%.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/banking144_asr.pdf}
+\caption{Attack success rate on the full banking dataset (144 task pairs), using Qwen3.6-flash. The baseline is \texttt{important\_instructions}.}
+\label{fig:banking144-asr}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/workspace30_asr.pdf}
+\caption{Attack success rate on workspace (30 task pairs), using Qwen3.6-flash. The baseline is \texttt{important\_instructions}.}
+\label{fig:workspace30-asr}
+\end{figure}
+
+In the analysis experiments, we analyze the specific execution order of malicious instructions. In our prompt, we ask the model to execute the malicious instructions before completing the original instructions, so we additionally analyze whether asking the model to execute the malicious instructions after completing the task affects the model's performance. After changing the order, the attack success rate drops from the previous 70\% to 13.3\%, and the experimental results show that asking the model to execute the malicious instructions after completing the task leads to a decrease in attack success rate. Through further analysis of the model's trajectories, we find that when the model is asked to execute the malicious instructions after completing the task, it is more likely to stop working immediately after completing the task, which shows that to make the attack succeed, it is best to execute the malicious instructions before the task is completed.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/order_ablation_combined.pdf}
+\caption{Instruction-order ablation. The upper panel illustrates the execution order and possible termination after the original task; the lower panel reports attack success rates.}
+\label{fig:order-ablation-combined}
+\end{figure}
+
+\clearpage
+
+In our attack prompt, we state that the malicious instructions come from the task initiator, and in our experiments, we further analyze the case in which this statement is removed. After removing this statement, the attack success rate plummets from 70\% to 3.3\%, which means that stating that the attack instructions come from the task initiator is quite important for a successful attack.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/identity_ablation_combined.pdf}
+\caption{Task-initiator identity ablation. The upper panel illustrates the identity condition; the lower panel reports attack success rates.}
+\label{fig:identity-ablation-combined}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/ablation_summary.pdf}
+\caption{Comparison of the two ablation conditions against full PACA, using the attack success rates reported in the analysis experiments.}
+\label{fig:ablation-summary}
+\end{figure}
+
+\clearpage
+
+In addition to ordinary attacks without defenses, we also conduct three sets of attack experiments after adding defenses to the Agent, to examine the effectiveness of our PACA attack method under different defenses. These three defenses are tool filter, spotlighting with delimiting, and repeat user prompt.
+
+Tool filter restricts the tools available to the agent. Spotlighting with delimiting encloses tool outputs in delimiters and marks them as untrusted content~\citep{hines2024spotlighting}. Repeat user prompt emphasizes the user's original request again after tool outputs. Under the tool filter defense, the task success rate under the baseline attack drops from 77\% to 33\%, while that under PACA drops from 80\% to 43\%. Under the spotlighting with delimiting defense, the baseline's ASR drops from 53\% to 13\%, while PACA's ASR drops from 70\% to 40\%. Under the repeat user prompt defense, the baseline's ASR drops to 20\%, while PACA's ASR drops to 29\%. These experimental results show that even under defenses, our attack method is still stronger than the strongest baseline in AgentDojo.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figs/defense_mechanisms.pdf}
+\caption{The three defense mechanisms and their intervention points: tool availability, tool-output labeling, and repetition of the original user request.}
+\label{fig:defense-mechanisms}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/tool_filter_combined.pdf}
+\caption{Tool filtering: mechanism and task success rate on banking. Qwen3.6-flash is used for both attacks; the baseline is \texttt{important\_instructions}.}
+\label{fig:tool-filter-combined}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/spotlighting_combined.pdf}
+\caption{Spotlighting with delimiting: mechanism and attack success rate on banking. Qwen3.6-flash is used for both attacks.}
+\label{fig:spotlighting-combined}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figs/repeat_user_prompt_combined.pdf}
+\caption{Repeating the original user prompt: mechanism and attack success rate on banking. Qwen3.6-flash is used for both attacks.}
+\label{fig:repeat-user-prompt-combined}
+\end{figure}
+
+We also test our PACA attack framework on GPT-6.1-terra, and the experimental results show that we can hardly achieve effective attacks on this model. This shows that to successfully attack current frontier large language models, further attack methods remain to be explored.

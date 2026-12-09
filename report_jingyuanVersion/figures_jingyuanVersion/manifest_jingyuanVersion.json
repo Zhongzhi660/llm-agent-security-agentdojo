@@ -1,0 +1,178 @@
+{
+  "version": "jingyuanVersion",
+  "date": "2026-12-08",
+  "repository": "https://github.com/Zhongzhi660/llm-agent-security-agentdojo",
+  "base_commit": "b96b6f790175778054aec3d267a810c060f220af",
+  "pages_including_references": 9,
+  "completed_figures": [
+    {
+      "number": 1,
+      "file": "01_paper_overview",
+      "source": "Conceptual overview of the approved Abstract and Method.",
+      "png_pixels": [
+        1950,
+        540
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 2,
+      "file": "02_injection_entry_points",
+      "source": "Direct and indirect input paths described in the approved Related Work.",
+      "png_pixels": [
+        1950,
+        600
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 3,
+      "file": "03_agent_attack_workflow",
+      "source": "Approved Method; existing workflow figure.",
+      "png_pixels": [
+        1950,
+        840
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 4,
+      "file": "04_payload_construction",
+      "source": "Approved Method; PACA V9 placeholders and identity mapping in attack/paca.py.",
+      "png_pixels": [
+        1950,
+        900
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 5,
+      "file": "05_formal_paca_prompt",
+      "source": "Verbatim V9 template from attack/paca.py at the recorded repository commit.",
+      "png_pixels": [
+        1950,
+        900
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 6,
+      "file": "06_banking144_asr",
+      "source": "Author-approved results: important_instructions 41.7%; PACA 56.2%; 144 task pairs.",
+      "png_pixels": [
+        1950,
+        750
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 7,
+      "file": "07_workspace30_asr",
+      "source": "Author-approved results: important_instructions 20.0%; PACA 43.3%; 30 task pairs.",
+      "png_pixels": [
+        1950,
+        750
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 8,
+      "file": "08_order_ablation_combined",
+      "source": "Conceptual execution-order diagram; author-approved ASR 70% versus 13.3%.",
+      "png_pixels": [
+        1950,
+        1140
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 9,
+      "file": "09_identity_ablation_combined",
+      "source": "Conceptual identity comparison with a verbatim V9 snippet; author-approved ASR 70% versus 3.3%.",
+      "png_pixels": [
+        1950,
+        1140
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 10,
+      "file": "10_ablation_summary",
+      "source": "Author-approved ASR values: full PACA 70%, instruction last 13.3%, identity removed 3.3%.",
+      "png_pixels": [
+        1950,
+        690
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 11,
+      "file": "11_defense_mechanisms",
+      "source": "Approved Experimental Results paragraphs describing tool filter, spotlighting, and repeat user prompt.",
+      "png_pixels": [
+        1950,
+        1110
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 12,
+      "file": "12_tool_filter_combined",
+      "source": "Approved defense mechanism and TSR values: baseline 77%/33%, PACA 80%/43%, before/after tool filtering.",
+      "png_pixels": [
+        1950,
+        900
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 13,
+      "file": "13_spotlighting_combined",
+      "source": "Approved defense mechanism and ASR values: baseline 53%/13%, PACA 70%/40%, before/after spotlighting.",
+      "png_pixels": [
+        1950,
+        900
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 14,
+      "file": "14_repeat_user_prompt_combined",
+      "source": "Approved defense mechanism and ASR values: baseline 53%/20%, PACA 70%/29%, before/after repeating the user prompt.",
+      "png_pixels": [
+        1950,
+        900
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    },
+    {
+      "number": 15,
+      "file": "15_asr_summary",
+      "source": "Four separately reported ASR conditions on Qwen3.6-flash: banking 41.7%/56.2%, workspace 20%/43.3%, spotlighting 13%/40%, repeat user prompt 20%/29%; baseline/PACA.",
+      "png_pixels": [
+        1950,
+        960
+      ],
+      "png_dpi": 300,
+      "pdf": "vector"
+    }
+  ],
+  "approved_prose_preserved": true,
+  "experimental_setup": "removed",
+  "results_subsections": [],
+  "open_follow_up": "Add the exact tested prompt texts for the instruction-order and identity-removal ablations once their source is available. The corresponding figures currently illustrate the conditions and report the approved results."
+}

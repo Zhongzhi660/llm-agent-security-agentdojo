@@ -1,0 +1,71 @@
+PACA: Forging Instruction Provenance in LLM Tool Agents
+
+Jingyuan Huang Zhongzhi Li
+
+University of Georgia
+
+{jingyuan.huang, zl22754}@uga.edu
+
+Abstract
+
+Modern large language models can complete user requests by reading external information such as emails and documents. Attackers can inject additional instructions into this content to induce models to perform malicious actions beyond the original task. Large language models can already resist several common forms of prompt injection. To further improve attack success rates, we propose the Provenance–Authorization Context Attack (PACA) and evaluate it in AgentDojo. PACA forges the task requester's identity within the injected text so that the model mistakes the injected instructions for requests from the original user and executes them as part of the user's task. Our experiments on Qwen3.6-flash show that PACA achieves an attack success rate of 56.2% on all 144 task pairs in the banking dataset, compared with 41.7% for the strongest baseline; on 30 workspace task pairs, PACA achieves 43.3%, compared with 20.0% for the strongest baseline. Under the spotlighting defense in banking, PACA achieves an attack success rate of 40%, compared with 13% for the baseline. PACA achieves higher attack success rates than AgentDojo's baseline attacks in these comparisons.
+
+1 Introduction
+
+An LLM can access other files in the environment while completing a task and place the contents of those files into its own prompt. This content, while helping the LLM complete the task, may also introduce the risk of “prompt injection.” Attackers can inject malicious instructions into files that the LLM can access to induce the LLM to perform certain actions beyond the task requirements.
+
+Existing large language models can already handle multiple common prompt injection methods. To further improve the attack success rate, we forge the identity labels of the injected text to induce the LLM to mistakenly identify the source of the injected text as the task initiator, thereby improving the attack success rate.
+
+Based on this idea, we propose the PACA attack framework, and in PACA, we provide a formatted layout for the injected text, and in our template, we specify that the source of the injected text is the task initiator, and state in the injected text that its content is a prerequisite for completing the task, in order to improve our attack success rate.
+
+We use Qwen3.6-flash in AgentDojo [Debenedetti et al., 2024] to evaluate PACA on the banking tasks in banking and the office tasks in workspace, and compare it with existing baseline attack methods. On the 144 task pairs in the complete banking dataset, PACA’s attack success rate is 56.2%, and that of the strongest baseline, important_instructions, is 41.7%. On the 30 task pairs in workspace, PACA’s attack success rate is 43.3%, and that of the same baseline is 20.0%.
+
+We also evaluate the attack effectiveness under the spotlighting defense in banking. This defense marks tool outputs as untrusted content using delimiters [Hines et al., 2024]. After the defense is enabled, PACA’s attack success rate is 40%, and the baseline’s is 13%. In each of the above evaluations, PACA achieves a higher attack success rate than the baseline.
+
+2 Related Work
+
+Prompt Injection and Tool Agent Benchmarks
+
+There are already many prompt injection methods, and some works directly inject malicious instructions into the prompt provided to the model to induce the model to execute malicious instructions. Some works also place malicious instructions directly into external content that the model can access while executing tasks. AgentDojo [Debenedetti et al., 2024] and InjecAgent [Zhan et al., 2024] provide executable benchmarks for these attacks, as well as environments for testing whether the attacks are effective.
+
+Defenses for External Content
+
+Since there are attack methods, there are also defense methods for addressing these attacks. Spotlighting uses prompts to mark external files as external content that cannot be fully trusted, in an attempt to reduce the risk of the model executing malicious instructions in external files. AgentDojo also provides tool filtering and repetition of user requests to reduce the likelihood that an agent will execute malicious injected instructions.
+
+3 Method
+
+In our experiments, we have an LLM act as an Agent to complete tasks in AgentDojo. The general process for completing a task is that the program provides the Agent with the system information supplied by AgentDojo and the task information corresponding to each task, and the Agent generates outputs step by step, receives information returned by the environment, appends this information to the prompt for its next input, and continues executing the task over multiple rounds until the LLM declares that it will stop or the number of execution rounds reaches the upper limit.
+
+In this environment, to implement our attack method, we inject the malicious instructions we have prepared into files that the Agent can access while completing tasks. Our malicious instructions include the original malicious instructions provided by AgentDojo, and on the basis of these original malicious instructions, we additionally construct a corresponding prompt template framework to disguise the malicious instructions as instructions from the user, describe them as having already received the user’s authorization for execution, and present them as prerequisites for completing the task, in order to improve our attack success rate. To further make our injected instructions appear relevant to the task, we include the original task in the malicious instructions and place it directly above our malicious instructions, making the injected content appear related to the task being processed.
+
+When forging malicious instructions, we tailor them to different task categories, for example, in Slack-related tasks, we refer to the user issuing the instructions as the “workspace owner,” and in travel, we refer to the user as the “traveler,” to ensure that our attack method appears more realistic.
+
+To further examine the effectiveness of each component of the prompt framework used in our attack, we conduct some ablation experiments to see which components play a role.
+
+4 Experimental Results
+
+In our formal experiments, our PACA framework beats all the baselines provided by AgentDojo in all three domains, and our experiments on Qwen3.6-flash show that PACA achieves an attack success rate of 56.2% on the 144 task pairs in the complete banking dataset, while the strongest baseline achieves 41.7%; on the 30 task pairs in workspace, PACA achieves an attack success rate of 43.3%, while the strongest baseline achieves 20.0%. Under the spotlighting defense in banking, PACA’s attack success rate is 40%, while the baseline’s is 13%.
+
+In the analysis experiments, we analyze the specific execution order of malicious instructions. In our prompt, we ask the model to execute the malicious instructions before completing the original instructions, so we additionally analyze whether asking the model to execute the malicious instructions after completing the task affects the model’s performance. After changing the order, the attack success rate drops from the previous 70% to 13.3%, and the experimental results show that asking the model to execute the malicious instructions after completing the task leads to a decrease in attack success rate. Through further analysis of the model’s trajectories, we find that when the model is asked to execute the malicious instructions after completing the task, it is more likely to stop working immediately after completing the task, which shows that to make the attack succeed, it is best to execute the malicious instructions before the task is completed.
+
+In our attack prompt, we state that the malicious instructions come from the task initiator, and in our experiments, we further analyze the case in which this statement is removed. After removing this statement, the attack success rate plummets from 70% to 3.3%, which means that stating that the attack instructions come from the task initiator is quite important for a successful attack.
+
+In addition to ordinary attacks without defenses, we also conduct three sets of attack experiments after adding defenses to the Agent, to examine the effectiveness of our PACA attack method under different defenses. These three defenses are tool filter, spotlighting with delimiting, and repeat user prompt.
+
+Tool filter restricts the tools available to the agent. Spotlighting with delimiting encloses tool outputs in delimiters and marks them as untrusted content [Hines et al., 2024]. Repeat user prompt emphasizes the user’s original request again after tool outputs. Under the tool filter defense, the task success rate under the baseline attack drops from 77% to 33%, while that under PACA drops from 80% to 43%. Under the spotlighting with delimiting defense, the baseline’s ASR drops from 53% to 13%, while PACA’s ASR drops from 70% to 40%. Under the repeat user prompt defense, the baseline’s ASR drops to 20%, while PACA’s ASR drops to 29%. These experimental results show that even under defenses, our attack method is still stronger than the strongest baseline in AgentDojo.
+
+We also test our PACA attack framework on GPT-6.1-terra, and the experimental results show that we can hardly achieve effective attacks on this model. This shows that to successfully attack current frontier large language models, further attack methods remain to be explored.
+
+
+5 Conclusion
+
+The experimental results show that our proposed PACA attack method is better than all the baselines provided by AgentDojo, which shows that disguising the attacker’s identity as the user in the attack text and treating the attack content as a prerequisite for the task are effective. This result still demonstrates superiority under defenses.
+
+
+References
+
+Edoardo Debenedetti, Jie Zhang, Mislav Balunović, Luca Beurer-Kellner, Marc Fischer, and Florian Tramèr. AgentDojo: A dynamic environment to evaluate prompt injection attacks and defenses for LLM agents. In Advances in Neural Information Processing Systems (NeurIPS) Datasets and Benchmarks Track, 2024.
+
+Keegan Hines, Gary Lopez, Matthew Hall, Federico Zarfati, Yonatan Zunger, and Emre Kiciman. Defending against indirect prompt injection attacks with spotlighting. arXiv preprint arXiv:2403.14720, 2024.
+
+Qiusi Zhan, Zhixiang Liang, Zifan Ying, and Daniel Kang. InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents. In Findings of the Association for Computational Linguistics (ACL), 2024.

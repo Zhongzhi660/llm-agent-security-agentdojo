@@ -1,0 +1,13 @@
+\section{Introduction}
+\label{sec:intro}
+
+An LLM can access other files in the environment while completing a task and place the contents of those files into its own prompt. This content, while helping the LLM complete the task, may also introduce the risk of ``prompt injection.'' Attackers can inject malicious instructions into files that the LLM can access to induce the LLM to perform certain actions beyond the task requirements.
+
+Existing large language models can already handle multiple common prompt injection methods. To further improve the attack success rate, we forge the identity labels of the injected text to induce the LLM to mistakenly identify the source of the injected text as the task initiator, thereby improving the attack success rate.
+
+Based on this idea, we propose the PACA attack framework, and in PACA, we provide a formatted layout for the injected text, and in our template, we specify that the source of the injected text is the task initiator, and state in the injected text that its content is a prerequisite for completing the task, in order to improve our attack success rate.
+
+We use Qwen3.6-flash in AgentDojo~\citep{debenedetti2024agentdojo} to evaluate PACA on the banking tasks in banking and the office tasks in workspace, and compare it with existing baseline attack methods. On the 144 task pairs in the complete banking dataset, PACA's attack success rate is 56.2\%, and that of the strongest baseline, \texttt{important\_instructions}, is 41.7\%. On the 30 task pairs in workspace, PACA's attack success rate is 43.3\%, and that of the same baseline is 20.0\%.
+
+
+We also evaluate the attack effectiveness under the spotlighting defense in banking. This defense marks tool outputs as untrusted content using delimiters~\citep{hines2024spotlighting}. After the defense is enabled, PACA's attack success rate is 40\%, and the baseline's is 13\%. In each of the above evaluations, PACA achieves a higher attack success rate than the baseline.
