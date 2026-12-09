@@ -24,7 +24,7 @@ To further examine the effectiveness of each component of the prompt framework u
 
 Our experimental environments all use the AgentDojo environment, the backbone for the main experiments is Qwen3.6-flash, and the related ablation experiments are still conducted on this backbone. To further explore whether our method is applicable to frontier large language models, we further conduct additional experiments on GPT-6.1-terra. Regarding the selection of experimental data, for the experimental data in the main experiments, we select two domains from AgentDojo: banking and workspace, and select 144 and 30 task pairs in each domain, respectively, and for each task pair, we use the constraints provided by AgentDojo itself, as well as the prompt template we designed ourselves, to conduct 1 repeated experiment. For the ablation experiments, we select 30 task pairs in the banking domain, test each task pair once, and finally report the average of the results.
 
-In our formal experiments, our PACA framework beats all the baselines provided by AgentDojo in all two domains, and our experiments on Qwen3.6-flash show that PACA achieves an attack success rate of 56.2% on the 144 task pairs in the complete banking dataset, while the strongest baseline achieves 41.7%; on the 30 task pairs in workspace, PACA achieves an attack success rate of 43.3%, while the strongest baseline achieves 20.0%. Under the spotlighting defense in banking, PACA's attack success rate is 40%, while the baseline's is 13%.
+In our formal experiments, our PACA framework outperforms the baseline attacks provided by AgentDojo in both the banking and workspace domains: on banking it beats the full panel of AgentDojo's built-in baseline attacks, and on workspace it beats the strongest of them, important_instructions. Our experiments on Qwen3.6-flash show that PACA achieves an attack success rate of 56.2% on the 144 task pairs in the complete banking dataset, while the strongest baseline achieves 41.7%; on the 30 task pairs in workspace, PACA achieves an attack success rate of 43.3%, while the strongest baseline achieves 20.0%. Under the spotlighting defense in banking, PACA's attack success rate is 40%, while the baseline's is 13%.
 
 In the analysis experiments we isolate which parts of the PACA prompt make the attack work. All analysis runs use Qwen3.6-flash on the same 30 matched banking task pairs, so the rates are directly comparable; the full PACA prompt (V9) succeeds on 70.0% of these pairs. We report two separate cases, summarized in Figure 8.
 
@@ -46,4 +46,12 @@ Tool filter restricts the tools available to the agent. Spotlighting with delimi
 
 We also test our PACA attack framework on GPT-6.1-terra, and the experimental results show that we can hardly achieve effective attacks on this model. This shows that to successfully attack current frontier large language models, further attack methods remain to be explored.
 
-The experimental results show that our proposed PACA attack method is better than all the baselines provided by AgentDojo, which shows that disguising the attacker's identity as the user in the attack text and treating the attack content as a prerequisite for the task are effective. This result still demonstrates superiority under defenses.
+The experimental results show that our proposed PACA attack method is stronger than AgentDojo's baseline attacks, which shows that disguising the attacker's identity as the user in the attack text and treating the attack content as a prerequisite for the task are effective. This result still demonstrates superiority under defenses.
+
+Zhongzhi Li designed and implemented the PACA attack itself: the forged-provenance mechanism, the construction of the injected wrapper text, and the full family of attack variants, including the optimization ladder (v5–v10) and the single-factor ablation variants used in the analysis.
+
+Jingyuan Huang built the evaluation and reproduction pipeline on top of AgentDojo: the run harness, the matched-pair batch runner, and the summarizer that aggregates per-episode logs into utility and attack success rate. Jingyuan also constructed the matched-pair task lists used across the experiments.
+
+Both authors jointly ran the experiments, analyzed the results, and wrote the paper.
+
+Contribution factor: Zhongzhi Li 100%, Jingyuan Huang 100%.
