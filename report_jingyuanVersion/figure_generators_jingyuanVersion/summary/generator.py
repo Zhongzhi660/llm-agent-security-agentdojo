@@ -32,6 +32,10 @@ ASR_ROWS = [
     ("Banking + spotlighting", 13.0, 40.0, "13%", "40%"),
     ("Banking + repeat user prompt", 20.0, 29.0, "20%", "29%"),
 ]
+# NOTE: ablation_summary is SUPERSEDED by figs/ablation_cases (see
+# figure_sources.json). The rows below encode the OLD interpretation where
+# 13.3%/3.3% were attributed to single-factor ablations; measured single-
+# factor ablations of V9 are 53.3%/53.3% (runs/abl). Kept only for archive.
 ABLATION_ROWS = [
     ("Full PACA", 70.0, "70%", PACA),
     ("Malicious instruction last", 13.3, "13.3%", BASELINE),
